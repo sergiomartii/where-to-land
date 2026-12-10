@@ -30,12 +30,12 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 ## Fase 3 · Temporadas y prioridades
 
-- [ ] Comparar destinos de Queensland y New South Wales por clima mensual, contratación por sector, disponibilidad de alojamiento y prioridades de ahorro, trabajo, vida social, ciudad o naturaleza.
-- [ ] Evaluar ciudades regionales y pueblos pequeños. En Queensland, empezar por Cairns, Port Douglas, Airlie Beach y Noosa. En New South Wales, empezar por Byron Bay y Orange. Comprobar los datos disponibles antes de recomendar cada localidad.
-- [ ] Usar, cuando sea relevante, datos opcionales sobre alojamiento o contactos al llegar, acompañantes, nivel de inglés y experiencia laboral.
-- [ ] Mostrar las fuentes y sus fechas de consulta e indicar los datos que faltan.
+- [x] Comparar destinos de Queensland y New South Wales por clima mensual, contratación por sector, disponibilidad de alojamiento y prioridades de ahorro, trabajo, vida social, ciudad o naturaleza.
+- [x] Evaluar ciudades regionales y pueblos pequeños. En Queensland, empezar por Cairns, Port Douglas, Airlie Beach y Noosa. En New South Wales, empezar por Byron Bay y Orange. Comprobar los datos disponibles antes de recomendar cada localidad.
+- [x] Usar, cuando sea relevante, datos opcionales sobre alojamiento o contactos al llegar, acompañantes, nivel de inglés y experiencia laboral.
+- [x] Mostrar las fuentes y sus fechas de consulta e indicar los datos que faltan.
 
-**Comprobación:** Con datos de prueba, cambiar el mes o el sector prioritario cambia el orden de dos destinos asequibles y la app explica qué factor influyó. La comparación funciona aunque se omitan los datos opcionales.
+**Comprobación:** Con datos de prueba, cambiar el mes o el sector prioritario cambia el orden de dos destinos asequibles y la app explica qué factor influyó. El catálogo se limita a Queensland y New South Wales y la comparación funciona aunque se omitan los datos opcionales.
 
 ## Fase 4 · Ruta por etapas y alternativa
 

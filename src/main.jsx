@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ApiStatus } from './ApiStatus.jsx';
+import { RegionalComparison } from './RegionalComparison.jsx';
 import { useApi } from './api.js';
 import './style.css';
 
@@ -16,23 +18,7 @@ const COSTS = {
   weekly_basics: 'Gastos básicos semanales',
 };
 
-function ApiStatus({ request, action, previous = Boolean(request.data) }) {
-  if (request.error) {
-    return (
-      <div role="alert" className="notice">
-        <p>No se pudo {action}. {previous && 'El último resultado está pendiente de actualizar.'}</p>
-        <button type="button" onClick={request.retry}>Reintentar</button>
-      </div>
-    );
-  }
-  if (request.pending) {
-    return <p role="status">{previous ? 'Actualizando el último resultado…' : 'Cargando…'}</p>;
-  }
-  return null;
-}
-
-function Recommendation() {
-  const [month, setMonth] = useState(1);
+function Recommendation({ month, setMonth }) {
   const request = useApi(`/api/recommendation?month=${month}`);
   const result = request.data;
 
@@ -192,7 +178,15 @@ function Budget() {
 }
 
 function App() {
-  return <main><h1>Ruta Australia</h1><Recommendation /><Budget /></main>;
+  const [month, setMonth] = useState(1);
+  return (
+    <main>
+      <h1>Ruta Australia</h1>
+      <Recommendation month={month} setMonth={setMonth} />
+      <RegionalComparison month={month} months={MONTHS} />
+      <Budget />
+    </main>
+  );
 }
 
 createRoot(document.getElementById('root')).render(<App />);

@@ -12,7 +12,7 @@ Personas que preparan su primera llegada a Australia o quieren decidir su próxi
 
 - Recomendar un destino de llegada según el mes y explicar el motivo climático.
 - Comparar el coste de instalarse y mantenerse por zonas, especialmente en Sídney, Melbourne y Brisbane. Calcular las semanas que cubre el presupuesto sin ingresos y considerar el acceso a coche y transporte público.
-- Comparar clima local, temporadas de contratación y disponibilidad de alojamiento según las prioridades de trabajo, ahorro, vida social, ciudad o naturaleza.
+- Comparar seis destinos de Queensland y New South Wales según su clima mensual, señales estacionales de empleo, alojamiento y prioridades de trabajo, ahorro, vida social, ciudad o naturaleza. Ajustar la comparación con información de llegada y costes opcionales.
 - Proponer etapas con fechas y costes y recalcular las pendientes si cambian los objetivos, las fechas o el dinero disponible.
 - Contrastar los planes de extensión con los requisitos oficiales de los visados cubiertos.
 
@@ -27,7 +27,7 @@ React y Vite sirven la interfaz local. FastAPI y Uvicorn sirven la API en Python
 
 ## Datos y claves
 
-Las primeras fases usan el mes seleccionado y un catálogo local de Melbourne y Darwin. La primera recomendación elige el destino con menor precipitación media mensual según el [Bureau of Meteorology](https://www.bom.gov.au/climate/australia/cities/). Para comparar zonas, la fase 2 usa escenarios de coste ilustrativos y editables por persona, junto con el presupuesto, el colchón y la forma prevista de moverse al llegar. Enlaza las fuentes oficiales de alquileres y transporte público para consultar los costes y conexiones de cada zona. La API local de las fases 0 a 2 no requiere claves. Las claves que se incorporen se declararán por nombre en `.env.example` y sus valores irán en `.env`.
+Las primeras fases usan el mes seleccionado y un catálogo local de Melbourne y Darwin. La primera recomendación elige el destino con menor precipitación media mensual según el [Bureau of Meteorology](https://www.bom.gov.au/climate/australia/cities/). Para comparar zonas, la fase 2 usa escenarios de coste ilustrativos y editables por persona, junto con el presupuesto, el colchón y la forma prevista de moverse al llegar. Enlaza las fuentes oficiales de alquileres y transporte público para consultar los costes y conexiones de cada zona. La comparación regional usa medias históricas de estaciones del Bureau of Meteorology, calendarios documentados de cosecha, temporadas turísticas como señales indirectas para hostelería y costes opcionales aportados por el usuario. Indica qué datos quedan por comprobar, enlaza las fuentes y muestra la fecha de consulta. La API local de las fases 0 a 3 funciona sin claves. Las claves que se incorporen se declararán por nombre en `.env.example` y sus valores irán en `.env`.
 
 ## Cómo se arranca
 
@@ -41,5 +41,5 @@ La API documenta sus rutas en [OpenAPI interactivo](http://127.0.0.1:8000/docs).
 ## Cómo se prueba
 
 - Instalar las dependencias de prueba con `.venv/bin/python -m pip install -r requirements-dev.txt` y ejecutar `.venv/bin/python -m unittest`.
-- Instalar Chromium con `npx playwright install chromium` y ejecutar `npm test`. Playwright arranca ambos servidores en puertos separados y comprueba el inicio, la recomendación por mes, el comparador y la recuperación tras un error 500 o una petición sin respuesta.
+- Instalar Chromium con `npx playwright install chromium` y ejecutar `npm test`. Playwright arranca ambos servidores en puertos separados y comprueba el inicio, la recomendación por mes, los comparadores de presupuesto y destinos regionales, y la recuperación tras un error 500 o una petición sin respuesta.
 - Ejecutar `npm run build` para comprobar que la interfaz compila.

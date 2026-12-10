@@ -12,7 +12,7 @@ module.exports = defineConfig({
       url: `${apiURL}/api/zones`,
     },
     {
-      command: 'npm run dev -- --port 5174',
+      command: 'npm run dev -- --port 5174 --bypass-lock',
       url: baseURL,
       env: { API_TARGET: apiURL },
     },

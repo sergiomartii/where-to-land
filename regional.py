@@ -1,0 +1,141 @@
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field
+
+from regional_catalog import CHECKED_ON, DESTINATIONS, NSW_RENT, QLD_RENT
+
+
+Money = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
+PRIORITIES = {
+    "savings": "Ahorro",
+    "work": "Trabajo",
+    "social": "Vida social",
+    "city": "Vida urbana",
+    "nature": "Naturaleza",
+}
+
+
+class RegionalProfile(BaseModel):
+    month: Annotated[int, Field(ge=1, le=12)]
+    priority: Literal["savings", "work", "social", "city", "nature"]
+    sector: Literal["hospitality", "harvest"] | None = None
+    budget: Money | None = None
+    reserve: Money = 0
+    party_size: Annotated[int, Field(ge=1, le=20)] = 1
+    confirmed_stay: str | None = None
+    local_contact: str | None = None
+    english: Literal["basic", "intermediate", "advanced"] | None = None
+    experience: bool | None = None
+    quotes: Annotated[dict[str, Money], Field(max_length=6)] = Field(default_factory=dict)
+
+
+def source(label, url):
+    return {"label": label, "url": url, "checked_on": CHECKED_ON}
+
+
+def compare_destinations(profile: RegionalProfile):
+    results = []
+    for destination in DESTINATIONS:
+        index = profile.month - 1
+        temperature = destination.maximum_c[index]
+        rainfall = destination.rainfall_mm[index]
+        score = 35 - min(rainfall / 10, 35) - abs(24 - temperature)
+        influence = [f"Clima histórico de ese mes: {temperature:g} °C de máxima media y {rainfall:g} mm de lluvia."]
+        missing = ["Disponibilidad real de alojamiento y vacantes de empleo."]
+        sources = [
+            source(f"Bureau of Meteorology · {destination.station}", f"https://www.bom.gov.au/climate/averages/tables/cw_{destination.station_code}.shtml"),
+            source("Perfil local y temporada turística", destination.tourism_source),
+            source(
+                "Alquileres de referencia por código postal",
+                QLD_RENT if destination.state == "Queensland" else NSW_RENT,
+            ),
+        ]
+        if destination.name == "Port Douglas":
+            influence.append("La serie de máximas de Port Douglas termina en 1968. Léela como una referencia histórica.")
+        if destination.housing_source:
+            sources.append(source("Temporada alta y alojamiento temporal", destination.housing_source))
+
+        peak = profile.month in destination.housing_peak_months
+        if peak and profile.confirmed_stay != destination.name:
+            score -= 10
+            influence.append("Temporada turística alta. Comprueba con antelación el alojamiento temporal.")
+        elif not destination.housing_peak_months:
+            missing.append("Calendario local de presión sobre el alojamiento temporal.")
+
+        if destination.name == profile.confirmed_stay:
+            score += 12
+            influence.append("Ya tienes alojamiento de llegada en este destino.")
+        if destination.name == profile.local_contact:
+            score += 5
+            influence.append("Tienes un contacto local que puede ayudarte al llegar.")
+
+        if profile.priority in destination.interests:
+            score += 25
+            influence.append(f"Encaja con tu prioridad de {PRIORITIES[profile.priority].lower()}.")
+
+        if profile.sector == "harvest":
+            if destination.harvest_months:
+                sources.append(source("Calendario regional de cosecha", destination.harvest_source))
+                in_season = profile.month in destination.harvest_months
+                if in_season:
+                    score += 65 if profile.priority == "work" else 25
+                influence.append(
+                    f"El mes coincide con la {destination.harvest_window}. Comprueba dónde se realiza el trabajo."
+                    if in_season else f"El mes queda fuera de la {destination.harvest_window}."
+                )
+            else:
+                missing.append("Calendario local de cosecha por cultivo.")
+        elif profile.sector == "hospitality":
+            if destination.tourism_months:
+                if profile.month in destination.tourism_months:
+                    score += 55 if profile.priority == "work" else 20
+                    influence.append("El mes coincide con una temporada turística documentada. Es una señal indirecta para hostelería y turismo.")
+                else:
+                    influence.append("El mes queda fuera de la ventana turística reseñada para orientar la búsqueda en hostelería.")
+            else:
+                missing.append("Calendario turístico estacional para orientar la búsqueda en hostelería.")
+        else:
+            if destination.harvest_months:
+                sources.append(source("Calendario regional de cosecha", destination.harvest_source))
+                influence.append(f"Referencia agrícola: {destination.harvest_window}.")
+            if destination.tourism_months and profile.month in destination.tourism_months:
+                influence.append("El mes coincide con una temporada turística documentada.")
+            if profile.priority == "work":
+                missing.append("Sector preferido. Elige uno para comparar las señales estacionales disponibles.")
+
+        quote = profile.quotes.get(destination.name)
+        margin = None if quote is None or profile.budget is None else profile.budget - profile.reserve - quote
+        if quote is None:
+            missing.append("Coste total de instalación y cuatro semanas para tu grupo.")
+        elif margin is not None:
+            influence.append(f"Saldo estimado para {profile.party_size} persona(s), tras reservar el colchón: {margin} AUD.")
+            if profile.priority == "savings" and margin >= 0:
+                score += 40 * margin / max(profile.budget, 1)
+
+        # First compare known viable quotes, then unknown quotes, then shortfalls.
+        budget_tier = 0 if margin is not None and margin >= 0 else 1 if margin is None else 2
+        results.append((budget_tier, -score, destination.name, {
+            "name": destination.name,
+            "state": destination.state,
+            "profile": destination.profile,
+            "station": destination.station,
+            "maximum_c": temperature,
+            "rainfall_mm": rainfall,
+            "housing_peak": peak,
+            "budget_margin": margin,
+            "influence": influence,
+            "missing": missing,
+            "sources": sources,
+        }))
+
+    guidance = []
+    if profile.party_size > 1:
+        guidance.append("Introduce el presupuesto y los costes de las cuatro semanas para todo el grupo.")
+    if profile.sector and profile.english == "basic":
+        guidance.append("Comprueba el nivel de inglés que pide cada oferta antes de desplazarte.")
+    if profile.sector and profile.experience is False:
+        guidance.append("Busca ofertas de entrada o con formación y comprueba sus requisitos.")
+    return {
+        "destinations": [item[3] for item in sorted(results, key=lambda item: item[:3])],
+        "guidance": guidance,
+    }

@@ -4,6 +4,8 @@ from fastapi import FastAPI, Query
 from pydantic import BaseModel, Field
 
 from budget import calculate_budget
+from regional import RegionalProfile, compare_destinations
+from regional_catalog import DESTINATIONS
 from recommendation import MONTHS, SOURCE_URL, recommend_destination
 from zone_catalog import SOURCES, ZONES
 
@@ -60,3 +62,13 @@ def compare(request: Comparison):
     elif all(result.available_after_reserve < result.weekly_cost for result in results.values()):
         warning = "Ninguna zona comparada cubre una semana completa sin usar el colchón."
     return {"results": results, "warning": warning}
+
+
+@app.get("/api/regional/destinations")
+def regional_destinations():
+    return [{"name": destination.name, "state": destination.state} for destination in DESTINATIONS]
+
+
+@app.post("/api/regional/compare")
+def regional_comparison(profile: RegionalProfile):
+    return compare_destinations(profile)
