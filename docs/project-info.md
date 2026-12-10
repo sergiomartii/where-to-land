@@ -27,7 +27,7 @@ Python 3.14 y Streamlit en local. Playwright cubre los recorridos de navegador.
 
 ## Datos y claves
 
-Las primeras fases usan el mes seleccionado y un catálogo local de Melbourne y Darwin. La primera recomendación elige el destino con menor precipitación media mensual según el [Bureau of Meteorology](https://www.bom.gov.au/climate/australia/cities/). Las fases posteriores incorporarán presupuesto, movilidad, preferencias y fuentes consultables de clima, vivienda, empleo, transporte y visados, con fecha de consulta. Las fases 0 y 1 no requieren claves. Las claves que se incorporen se declararán por nombre en `.env.example` y sus valores irán en `.env`.
+Las primeras fases usan el mes seleccionado y un catálogo local de Melbourne y Darwin. La primera recomendación elige el destino con menor precipitación media mensual según el [Bureau of Meteorology](https://www.bom.gov.au/climate/australia/cities/). Para comparar zonas, la fase 2 usa escenarios de coste ilustrativos y editables por persona, junto con el presupuesto, el colchón y la forma prevista de moverse al llegar. Enlaza las fuentes oficiales de alquileres y transporte público para consultar los costes y conexiones de cada zona. Las fases 0 a 2 no requieren claves. Las claves que se incorporen se declararán por nombre en `.env.example` y sus valores irán en `.env`.
 
 ## Cómo se arranca
 
@@ -37,5 +37,5 @@ Las primeras fases usan el mes seleccionado y un catálogo local de Melbourne y 
 
 ## Cómo se prueba
 
-- Ejecutar `npm ci`, `npx playwright install chromium` y `npm test`. La prueba de arranque verifica el título «Ruta Australia». La prueba de recomendación cambia de enero a julio y verifica que cambian el destino y el motivo.
-- Ejecutar `.venv/bin/python -m unittest` para comprobar la lógica de recomendación.
+- Ejecutar `npm ci`, `npx playwright install chromium` y `npm test`. La prueba de arranque verifica el título «Ruta Australia». La prueba de recomendación cambia de enero a julio. La prueba de presupuesto comprueba cuatro semanas de margen junto con el recálculo al cambiar el medio de transporte y la alerta de presupuesto insuficiente.
+- Ejecutar `.venv/bin/python -m unittest` para comprobar la lógica de recomendación y presupuesto.

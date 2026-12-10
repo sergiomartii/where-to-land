@@ -1,5 +1,6 @@
 import streamlit as st
 
+from budget_view import render_budget_comparison
 from recommendation import MONTHS, SOURCE_URL, recommend_destination
 
 
@@ -10,3 +11,5 @@ city, explanation = recommend_destination(month)
 st.subheader(f"Destino sugerido por menor precipitación: {city}")
 st.write(explanation)
 st.caption(f"Medias históricas · [Bureau of Meteorology]({SOURCE_URL})")
+
+render_budget_comparison()

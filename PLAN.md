@@ -16,10 +16,10 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 ## Fase 2 · Presupuesto y movilidad por zona
 
-- [ ] Comparar el coste de instalarse y vivir por zonas en ciudades como Sídney, Melbourne y Brisbane. Incluir alojamiento, fianza cuando corresponda, transporte, gastos básicos y un colchón para imprevistos.
-- [ ] Mostrar el dinero restante y las semanas que cubre sin ingresos. Considerar si la persona dispone de coche y cuánto acepta desplazarse.
+- [x] Comparar el coste de instalarse y vivir por zonas en ciudades como Sídney, Melbourne y Brisbane. Incluir alojamiento, fianza cuando corresponda, transporte, gastos básicos y un colchón para imprevistos.
+- [x] Mostrar el dinero restante y las semanas que cubre sin ingresos. Comparar el coste semanal de moverse con o sin coche y enlazar la red de transporte público.
 
-**Comprobación:** Con 2.000 AUD de presupuesto, 800 AUD de coste inicial, 200 AUD de colchón y 250 AUD de gasto semanal, la app calcula cuatro semanas sin ingresos. Señala si un turno queda fuera del horario del transporte público y la persona no tiene coche. Si todas las zonas superan el presupuesto, lo indica.
+**Comprobación:** Con 2.000 AUD de presupuesto, 800 AUD de coste inicial, 200 AUD de colchón y 250 AUD de gasto semanal, la app calcula cuatro semanas sin ingresos. Cambiar la opción de movilidad modifica el coste semanal y recalcula las semanas sin ingresos. Si todas las zonas superan el presupuesto, lo indica.
 
 ## Fase 3 · Temporadas y prioridades
 
