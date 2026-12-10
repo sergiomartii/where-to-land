@@ -23,19 +23,23 @@ Personas que preparan su primera llegada a Australia o quieren decidir su próxi
 
 ## Tecnología
 
-Python 3.14 y Streamlit en local. Playwright cubre los recorridos de navegador.
+React y Vite sirven la interfaz local. FastAPI y Uvicorn sirven la API en Python 3.14. Vite comunica el navegador con la API local. Playwright cubre los recorridos de navegador.
 
 ## Datos y claves
 
-Las primeras fases usan el mes seleccionado y un catálogo local de Melbourne y Darwin. La primera recomendación elige el destino con menor precipitación media mensual según el [Bureau of Meteorology](https://www.bom.gov.au/climate/australia/cities/). Para comparar zonas, la fase 2 usa escenarios de coste ilustrativos y editables por persona, junto con el presupuesto, el colchón y la forma prevista de moverse al llegar. Enlaza las fuentes oficiales de alquileres y transporte público para consultar los costes y conexiones de cada zona. Las fases 0 a 2 no requieren claves. Las claves que se incorporen se declararán por nombre en `.env.example` y sus valores irán en `.env`.
+Las primeras fases usan el mes seleccionado y un catálogo local de Melbourne y Darwin. La primera recomendación elige el destino con menor precipitación media mensual según el [Bureau of Meteorology](https://www.bom.gov.au/climate/australia/cities/). Para comparar zonas, la fase 2 usa escenarios de coste ilustrativos y editables por persona, junto con el presupuesto, el colchón y la forma prevista de moverse al llegar. Enlaza las fuentes oficiales de alquileres y transporte público para consultar los costes y conexiones de cada zona. La API local de las fases 0 a 2 no requiere claves. Las claves que se incorporen se declararán por nombre en `.env.example` y sus valores irán en `.env`.
 
 ## Cómo se arranca
 
-1. Crear el entorno con `python3.14 -m venv .venv`.
-2. Instalar Streamlit con `.venv/bin/python -m pip install -r requirements.txt`.
-3. Ejecutar `.venv/bin/python -m streamlit run app.py --server.address=127.0.0.1` y abrir la dirección local indicada en la terminal.
+1. Crear el entorno Python con `python3.14 -m venv .venv` e instalar la API con `.venv/bin/python -m pip install -r requirements.txt`.
+2. Instalar la interfaz con `npm ci`.
+3. En una terminal, arrancar la API con `.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000`.
+4. En otra terminal, arrancar la interfaz con `npm run dev -- --port 8501` y abrir [Ruta Australia](http://127.0.0.1:8501).
+
+La API documenta sus rutas en [OpenAPI interactivo](http://127.0.0.1:8000/docs). Si una llamada devuelve un error o tarda más de cinco segundos, la interfaz avisa, conserva las entradas y ofrece reintentar.
 
 ## Cómo se prueba
 
-- Ejecutar `npm ci`, `npx playwright install chromium` y `npm test`. La prueba de arranque verifica el título «Ruta Australia». La prueba de recomendación cambia de enero a julio. La prueba de presupuesto comprueba cuatro semanas de margen junto con el recálculo al cambiar el medio de transporte y la alerta de presupuesto insuficiente.
-- Ejecutar `.venv/bin/python -m unittest` para comprobar la lógica de recomendación y presupuesto.
+- Instalar las dependencias de prueba con `.venv/bin/python -m pip install -r requirements-dev.txt` y ejecutar `.venv/bin/python -m unittest`.
+- Instalar Chromium con `npx playwright install chromium` y ejecutar `npm test`. Playwright arranca ambos servidores en puertos separados y comprueba el inicio, la recomendación por mes, el comparador y la recuperación tras un error 500 o una petición sin respuesta.
+- Ejecutar `npm run build` para comprobar que la interfaz compila.

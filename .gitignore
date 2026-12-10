@@ -9,3 +9,5 @@ venv/
 test-results/
 playwright-report/
 .streamlit/secrets.toml
+
+dist/

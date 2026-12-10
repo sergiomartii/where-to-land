@@ -1,15 +1,62 @@
-import streamlit as st
+from typing import Annotated
 
-from budget_view import render_budget_comparison
+from fastapi import FastAPI, Query
+from pydantic import BaseModel, Field
+
+from budget import calculate_budget
 from recommendation import MONTHS, SOURCE_URL, recommend_destination
+from zone_catalog import SOURCES, ZONES
 
 
-st.set_page_config(page_title="Ruta Australia")
-st.title("Ruta Australia")
-month = st.selectbox("Mes de llegada", MONTHS)
-city, explanation = recommend_destination(month)
-st.subheader(f"Destino sugerido por menor precipitación: {city}")
-st.write(explanation)
-st.caption(f"Medias históricas · [Bureau of Meteorology]({SOURCE_URL})")
+app = FastAPI(title="Ruta Australia")
+Amount = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
 
-render_budget_comparison()
+
+class Costs(BaseModel):
+    temporary_stay: Amount
+    bond: Amount
+    weekly_rent: Amount
+    weekly_transport: Amount
+    weekly_basics: Amount
+
+
+class Comparison(BaseModel):
+    budget: Amount
+    reserve: Amount
+    zones: Annotated[dict[str, Costs], Field(min_length=1, max_length=20)]
+
+
+@app.get("/api/recommendation")
+def recommendation(month: Annotated[int, Query(ge=1, le=12)]):
+    city, explanation = recommend_destination(MONTHS[month - 1])
+    return {"city": city, "explanation": explanation, "source": SOURCE_URL}
+
+
+@app.get("/api/zones")
+def zones():
+    return [
+        {
+            "city": city,
+            "rent_source": SOURCES[city][0],
+            "transit_source": SOURCES[city][1],
+            "zones": [
+                {"name": name, "costs": Costs(**dict(zip(Costs.model_fields, values, strict=True)))}
+                for name, values in city_zones.items()
+            ],
+        }
+        for city, city_zones in ZONES.items()
+    ]
+
+
+@app.post("/api/budget/compare")
+def compare(request: Comparison):
+    results = {
+        name: calculate_budget(request.budget, request.reserve, **costs.model_dump())
+        for name, costs in request.zones.items()
+    }
+    warning = None
+    if all(result.available_after_reserve < 0 for result in results.values()):
+        warning = "Todas las zonas comparadas superan tu presupuesto al reservar el colchón."
+    elif all(result.available_after_reserve < result.weekly_cost for result in results.values()):
+        warning = "Ninguna zona comparada cubre una semana completa sin usar el colchón."
+    return {"results": results, "warning": warning}

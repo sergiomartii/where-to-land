@@ -21,9 +21,17 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 **Comprobación:** Con 2.000 AUD de presupuesto, 800 AUD de coste inicial, 200 AUD de colchón y 250 AUD de gasto semanal, la app calcula cuatro semanas sin ingresos. Cambiar la opción de movilidad modifica el coste semanal y recalcula las semanas sin ingresos. Si todas las zonas superan el presupuesto, lo indica.
 
+## Migración a React y FastAPI · Antes de la fase 3
+
+- [x] Conservar la recomendación climática, el catálogo de zonas y el cálculo de presupuesto de las fases anteriores.
+- [x] Servir la interfaz con React y la API local con FastAPI. Mostrar un aviso y permitir reintentar si la API falla o tarda más de cinco segundos.
+
+**Comprobación:** Pasan las pruebas unitarias, de API y de navegador. Playwright simula una respuesta 500 y otra sin respuesta, y verifica que la pantalla conserva los datos y se recupera al reintentar.
+
 ## Fase 3 · Temporadas y prioridades
 
-- [ ] Comparar destinos del norte, sur y las costas este y oeste por clima mensual, contratación por sector, disponibilidad de alojamiento y prioridades de ahorro, trabajo, vida social, ciudad o naturaleza.
+- [ ] Comparar destinos de Queensland y New South Wales por clima mensual, contratación por sector, disponibilidad de alojamiento y prioridades de ahorro, trabajo, vida social, ciudad o naturaleza.
+- [ ] Evaluar ciudades regionales y pueblos pequeños. En Queensland, empezar por Cairns, Port Douglas, Airlie Beach y Noosa. En New South Wales, empezar por Byron Bay y Orange. Comprobar los datos disponibles antes de recomendar cada localidad.
 - [ ] Usar, cuando sea relevante, datos opcionales sobre alojamiento o contactos al llegar, acompañantes, nivel de inglés y experiencia laboral.
 - [ ] Mostrar las fuentes y sus fechas de consulta e indicar los datos que faltan.
 
