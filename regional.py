@@ -1,8 +1,10 @@
+from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from regional_catalog import CHECKED_ON, DESTINATIONS, NSW_RENT, QLD_RENT
+from visa import HOME_AFFAIRS, SECTORS, Sector, Visa, postcode_match
 
 
 Money = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
@@ -12,12 +14,21 @@ PRIORITIES = {
     "social": "Vida social",
     "city": "Vida urbana",
     "nature": "Naturaleza",
+    "extension": "Trabajar para la extensión",
+}
+Priority = Literal["savings", "work", "social", "city", "nature", "extension"]
+DESTINATION_POSTCODES = {
+    "Cairns": "4870", "Port Douglas": "4877", "Airlie Beach": "4802",
+    "Noosa": "4567", "Byron Bay": "2481", "Orange": "2800",
 }
 
 
 class RegionalProfile(BaseModel):
     month: Annotated[int, Field(ge=1, le=12)]
-    priority: Literal["savings", "work", "social", "city", "nature"]
+    priority: Priority | None = None
+    priorities: Annotated[list[Priority], Field(min_length=1, max_length=6)] | None = None
+    visa: Visa | None = None
+    visa_sector: Sector | None = None
     sector: Literal["hospitality", "harvest"] | None = None
     budget: Money | None = None
     reserve: Money = 0
@@ -28,12 +39,22 @@ class RegionalProfile(BaseModel):
     experience: bool | None = None
     quotes: Annotated[dict[str, Money], Field(max_length=6)] = Field(default_factory=dict)
 
+    @field_validator("priorities")
+    @classmethod
+    def validate_order(cls, priorities):
+        if priorities and len(priorities) != len(set(priorities)):
+            raise ValueError("Cada prioridad debe aparecer una sola vez.")
+        return priorities
+
 
 def source(label, url):
     return {"label": label, "url": url, "checked_on": CHECKED_ON}
 
 
 def compare_destinations(profile: RegionalProfile):
+    priorities = profile.priorities or [profile.priority or "nature"]
+    weights = {priority: 0.5**index for index, priority in enumerate(priorities)}
+    work_date = date.today()
     results = []
     for destination in DESTINATIONS:
         index = profile.month - 1
@@ -69,16 +90,34 @@ def compare_destinations(profile: RegionalProfile):
             score += 5
             influence.append("Tienes un contacto local que puede ayudarte al llegar.")
 
-        if profile.priority in destination.interests:
-            score += 25
-            influence.append(f"Encaja con tu prioridad de {PRIORITIES[profile.priority].lower()}.")
+        for index, priority in enumerate(priorities, start=1):
+            if priority in destination.interests:
+                score += 25 * weights[priority]
+                influence.append(f"Encaja con tu prioridad {index}: {PRIORITIES[priority].lower()}.")
+        if "extension" in weights:
+            if profile.visa and profile.visa_sector:
+                code = DESTINATION_POSTCODES[destination.name]
+                match = postcode_match(profile.visa, profile.visa_sector, code, work_date)
+                sources.append(source(f"Trabajo especificado · {profile.visa}", HOME_AFFAIRS[profile.visa]))
+                label = SECTORS[profile.visa_sector][0]
+                if match["status"] == "match":
+                    score += 60 * weights["extension"]
+                    influence.append(f"El código de referencia {code} figura para {label.lower()} con la subclase {profile.visa}.")
+                elif match["status"] == "check_address":
+                    score += 15 * weights["extension"]
+                    influence.append(f"El código {code} se solapa con un área declarada. Comprueba la dirección exacta.")
+                else:
+                    influence.append(f"El código de referencia {code} queda fuera de las coincidencias para {label.lower()} con la subclase {profile.visa}.")
+                missing.append("Tareas, fechas y código postal del lugar de trabajo de una oferta concreta.")
+            else:
+                missing.append("Subclase de visado y sector para orientar la búsqueda de trabajo especificado.")
 
         if profile.sector == "harvest":
             if destination.harvest_months:
                 sources.append(source("Calendario regional de cosecha", destination.harvest_source))
                 in_season = profile.month in destination.harvest_months
                 if in_season:
-                    score += 65 if profile.priority == "work" else 25
+                    score += 25 + 40 * weights.get("work", 0)
                 influence.append(
                     f"El mes coincide con la {destination.harvest_window}. Comprueba dónde se realiza el trabajo."
                     if in_season else f"El mes queda fuera de la {destination.harvest_window}."
@@ -88,7 +127,7 @@ def compare_destinations(profile: RegionalProfile):
         elif profile.sector == "hospitality":
             if destination.tourism_months:
                 if profile.month in destination.tourism_months:
-                    score += 55 if profile.priority == "work" else 20
+                    score += 20 + 35 * weights.get("work", 0)
                     influence.append("El mes coincide con una temporada turística documentada. Es una señal indirecta para hostelería y turismo.")
                 else:
                     influence.append("El mes queda fuera de la ventana turística reseñada para orientar la búsqueda en hostelería.")
@@ -100,7 +139,7 @@ def compare_destinations(profile: RegionalProfile):
                 influence.append(f"Referencia agrícola: {destination.harvest_window}.")
             if destination.tourism_months and profile.month in destination.tourism_months:
                 influence.append("El mes coincide con una temporada turística documentada.")
-            if profile.priority == "work":
+            if "work" in weights:
                 missing.append("Sector preferido. Elige uno para comparar las señales estacionales disponibles.")
 
         quote = profile.quotes.get(destination.name)
@@ -109,8 +148,8 @@ def compare_destinations(profile: RegionalProfile):
             missing.append("Coste total de instalación y cuatro semanas para tu grupo.")
         elif margin is not None:
             influence.append(f"Saldo estimado para {profile.party_size} persona(s), tras reservar el colchón: {margin} AUD.")
-            if profile.priority == "savings" and margin >= 0:
-                score += 40 * margin / max(profile.budget, 1)
+            if "savings" in weights and margin >= 0:
+                score += 40 * weights["savings"] * margin / max(profile.budget, 1)
 
         # First compare known viable quotes, then unknown quotes, then shortfalls.
         budget_tier = 0 if margin is not None and margin >= 0 else 1 if margin is None else 2

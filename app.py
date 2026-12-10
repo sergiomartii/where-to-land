@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import FastAPI, Query
@@ -7,6 +8,7 @@ from budget import calculate_budget
 from regional import RegionalProfile, compare_destinations
 from regional_catalog import DESTINATIONS
 from recommendation import MONTHS, SOURCE_URL, recommend_destination
+from visa import Sector, Visa, map_areas, postcode_match, sector_options
 from zone_catalog import SOURCES, ZONES
 
 
@@ -72,3 +74,21 @@ def regional_destinations():
 @app.post("/api/regional/compare")
 def regional_comparison(profile: RegionalProfile):
     return compare_destinations(profile)
+
+
+@app.get("/api/visa/sectors")
+def visa_sectors(visa: Visa):
+    return sector_options(visa)
+
+
+@app.get("/api/visa/areas")
+def visa_areas(visa: Visa, sector: Sector, work_date: date | None = None):
+    return map_areas(visa, sector, work_date or date.today())
+
+
+@app.get("/api/visa/postcode")
+def visa_postcode(
+    visa: Visa, sector: Sector, postcode: Annotated[str, Query(pattern=r"^[0-9]{4}$")],
+    work_date: date | None = None,
+):
+    return postcode_match(visa, sector, postcode, work_date or date.today())

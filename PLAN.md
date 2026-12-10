@@ -37,6 +37,13 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 **Comprobación:** Con datos de prueba, cambiar el mes o el sector prioritario cambia el orden de dos destinos asequibles y la app explica qué factor influyó. El catálogo se limita a Queensland y New South Wales y la comparación funciona aunque se omitan los datos opcionales.
 
+## Mapa nacional y prioridades ordenadas
+
+- [x] Permitir varias prioridades en orden y usar la subclase y el sector elegidos para «Trabajar para la extensión».
+- [x] Mostrar un mapa nacional con filtros para los visados 417 y 462, el sector y la fecha del trabajo, con búsqueda por código postal y enlaces oficiales.
+
+**Comprobación:** Playwright verifica que el mapa cambia al seleccionar otro visado, sector o fecha y que reordenar prioridades modifica las sugerencias. Las pruebas de Python comprueban sectores, códigos postales y fechas de las áreas declaradas.
+
 ## Fase 4 · Ruta por etapas y alternativa
 
 - [ ] Proponer destinos, fechas y costes de estancia y traslado durante la vigencia del visado.

@@ -6,7 +6,8 @@ test('el mes y el sector reordenan los destinos y muestran fuentes y datos pendi
   await expect(comparison.getByRole('heading', { level: 3 })).toHaveCount(6);
   await expect(comparison.getByRole('heading', { name: /Melbourne|Darwin/ })).toHaveCount(0);
 
-  await comparison.getByLabel('Prioridad principal').selectOption('work');
+  await comparison.getByLabel('Añadir prioridad').selectOption('work');
+  await comparison.getByRole('button', { name: 'Quitar Naturaleza' }).click();
   const sector = comparison.getByLabel('Sector de trabajo');
   await sector.selectOption('harvest');
   const first = comparison.getByRole('heading', { level: 3 }).first();

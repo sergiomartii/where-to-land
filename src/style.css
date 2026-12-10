@@ -34,3 +34,25 @@ button { cursor: pointer; background: #18665b; color: #fff; padding: .35rem .7re
 :focus-visible { outline: 2px solid #18665b; outline-offset: 3px; }
 
 .profile-details { margin-block: 1rem; }
+button:disabled { opacity: .5; cursor: default; }
+input[type=date], input[inputmode=numeric] { border: 1px solid #80968e; border-radius: .4rem; color: inherit; background: #fff; padding: .5rem; min-width: 0; }
+.priority-order { margin: .5rem 0; padding-inline-start: 1.5rem; }
+.priority-order li { padding-block: .35rem; }
+.priority-order li .choices { display: inline-flex; gap: .35rem; margin-inline-start: .65rem; }
+.priority-order button { font-size: .85rem; padding: .15rem .45rem; }
+.postcode-search { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.postcode-search .field { flex: 1; }
+.postcode-search button { margin-bottom: .6rem; }
+.visa-map-container { position: relative; border: 1px solid #c1d5ce; border-radius: .65rem; overflow: hidden; background: #e6f4f3; }
+.visa-map { display: block; width: 100%; height: clamp(20rem, 55vw, 36rem); touch-action: none; cursor: grab; }
+.visa-map:active { cursor: grabbing; }
+.map-controls { position: absolute; top: .65rem; left: .65rem; z-index: 1; gap: .35rem; }
+.map-legend { margin: .5rem 0; }
+.map-legend span::before { content: ''; display: inline-block; width: .85rem; height: .85rem; margin-inline-end: .3rem; border-radius: .2rem; }
+.legend-postcode::before { background: #229779; }
+.legend-council::before { background: #e1a653; }
+.map-postcode { fill: #f0efdc; stroke: #849c8f; stroke-width: .4px; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
+.map-match { fill: #229779; }
+.map-postcode:hover, .map-selected { fill: #26527c; stroke: #173c60; stroke-width: 1px; }
+.map-council { fill: #e1a653; fill-opacity: .65; stroke: #825016; stroke-width: .8px; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
+.postcode-detail { margin-top: .75rem; }

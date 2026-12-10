@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ApiStatus } from './ApiStatus.jsx';
 import { useApi } from './api.js';
+import { VisaFilters } from './VisaFilters.jsx';
 
 const PRIORITIES = {
   work: 'Trabajo',
@@ -8,12 +9,14 @@ const PRIORITIES = {
   social: 'Vida social',
   city: 'Vida urbana',
   nature: 'Naturaleza',
+  extension: 'Trabajar para la extensión',
 };
 
 const SECTORS = { hospitality: 'Hostelería y turismo', harvest: 'Cosecha' };
 const ENGLISH = { basic: 'Básico', intermediate: 'Intermedio', advanced: 'Avanzado' };
 const INITIAL = {
-  priority: 'nature',
+  visa: '',
+  visa_sector: '',
   sector: '',
   budget: '',
   reserve: '',
@@ -32,6 +35,40 @@ function SelectField({ label, value, options, onChange, empty }) {
         {Object.entries(options).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
       </select>
     </label>
+  );
+}
+
+function PriorityOrder({ priorities, setPriorities }) {
+  const available = Object.fromEntries(Object.entries(PRIORITIES).filter(([id]) => !priorities.includes(id)));
+
+  function move(index, offset) {
+    setPriorities(previous => {
+      const next = [...previous];
+      [next[index], next[index + offset]] = [next[index + offset], next[index]];
+      return next;
+    });
+  }
+
+  return (
+    <fieldset>
+      <legend>Prioridades en orden</legend>
+      <ol className="priority-order">
+        {priorities.map((id, index) => (
+          <li key={id}>
+            <span>{PRIORITIES[id]}</span>
+            <div className="choices">
+              <button type="button" disabled={index === 0} onClick={() => move(index, -1)} aria-label={`Subir ${PRIORITIES[id]}`}>Subir</button>
+              <button type="button" disabled={index === priorities.length - 1} onClick={() => move(index, 1)} aria-label={`Bajar ${PRIORITIES[id]}`}>Bajar</button>
+              <button type="button" disabled={priorities.length === 1} onClick={() => setPriorities(previous => previous.filter(key => key !== id))} aria-label={`Quitar ${PRIORITIES[id]}`}>Quitar</button>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {Object.keys(available).length > 0 && (
+        <SelectField label="Añadir prioridad" options={available} value="" empty="Elige otra prioridad"
+          onChange={id => { if (id) setPriorities(previous => [...previous, id]); }} />
+      )}
+    </fieldset>
   );
 }
 
@@ -70,12 +107,15 @@ function DestinationCard({ destination, rank }) {
 
 function RegionalForm({ month, months, catalog }) {
   const [profile, setProfile] = useState(INITIAL);
+  const [priorities, setPriorities] = useState(['nature']);
   const [quotes, setQuotes] = useState({});
   const change = field => value => setProfile(previous => ({ ...previous, [field]: value }));
   const places = Object.fromEntries(catalog.map(place => [place.name, place.name]));
   const body = JSON.stringify({
     month,
-    priority: profile.priority,
+    priorities,
+    visa: priorities.includes('extension') ? profile.visa || null : null,
+    visa_sector: priorities.includes('extension') ? profile.visa_sector || null : null,
     sector: profile.sector || null,
     budget: profile.budget === '' ? null : Number(profile.budget),
     reserve: Number(profile.reserve),
@@ -91,10 +131,18 @@ function RegionalForm({ month, months, catalog }) {
   return (
     <>
       <p>Comparación para <strong>{months[month - 1].toLowerCase()}</strong>. Puedes cambiar el mes en «Primer destino».</p>
-      <div className="grid">
-        <SelectField label="Prioridad principal" options={PRIORITIES} value={profile.priority} onChange={change('priority')} />
-        <SelectField label="Sector de trabajo" options={SECTORS} value={profile.sector} onChange={change('sector')} empty="Sin preferencia" />
-      </div>
+      <PriorityOrder priorities={priorities} setPriorities={setPriorities} />
+      <SelectField label="Sector de trabajo" options={SECTORS} value={profile.sector} onChange={change('sector')} empty="Sin preferencia" />
+      {priorities.includes('extension') && (
+        <>
+          <VisaFilters
+            optional visa={profile.visa} sector={profile.visa_sector}
+            onVisa={visa => setProfile(previous => ({ ...previous, visa, visa_sector: '' }))}
+            onSector={change('visa_sector')}
+          />
+          <p><a href="#visa-map">Ver zonas de trabajo especificado en el mapa</a></p>
+        </>
+      )}
       <details className="profile-details">
         <summary>Presupuesto y otros datos opcionales</summary>
         <div className="grid">

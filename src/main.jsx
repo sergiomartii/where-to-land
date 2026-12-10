@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiStatus } from './ApiStatus.jsx';
 import { RegionalComparison } from './RegionalComparison.jsx';
+import { VisaMap } from './VisaMap.jsx';
 import { useApi } from './api.js';
 import './style.css';
 
@@ -185,6 +186,7 @@ function App() {
       <Recommendation month={month} setMonth={setMonth} />
       <RegionalComparison month={month} months={MONTHS} />
       <Budget />
+      <VisaMap />
     </main>
   );
 }
