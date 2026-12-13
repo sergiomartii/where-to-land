@@ -2,15 +2,19 @@ const { test, expect } = require('@playwright/test');
 
 test('el mes y el sector reordenan los destinos y muestran fuentes y datos pendientes', async ({ page }) => {
   await page.goto('/');
-  const comparison = page.getByRole('region', { name: 'Compara Queensland y New South Wales' });
-  await expect(comparison.getByRole('heading', { level: 3 })).toHaveCount(6);
-  await expect(comparison.getByRole('heading', { name: /Melbourne|Darwin/ })).toHaveCount(0);
+  const comparison = page.getByRole('region', { name: 'Compara destinos y ciudades' });
+  const results = comparison.getByRole('group', { name: 'Destinos ordenados' });
+  await expect(results.getByRole('heading', { level: 3 })).toHaveCount(9);
+  for (const city of ['Sídney', 'Melbourne', 'Brisbane']) {
+    await expect(results.getByRole('heading', { name: new RegExp(city) })).toBeVisible();
+  }
+  await expect(results.getByRole('heading', { name: /Darwin/ })).toHaveCount(0);
 
   await comparison.getByLabel('Añadir prioridad').selectOption('work');
   await comparison.getByRole('button', { name: 'Quitar Naturaleza' }).click();
   const sector = comparison.getByLabel('Sector de trabajo');
   await sector.selectOption('harvest');
-  const first = comparison.getByRole('heading', { level: 3 }).first();
+  const first = results.getByRole('heading', { level: 3 }).first();
   await expect(first).toHaveText('1. Orange');
   const orange = comparison.getByRole('article').filter({ has: page.getByRole('heading', { name: '1. Orange' }) });
   await orange.getByText('Fuentes y datos pendientes de Orange').click();

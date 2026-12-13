@@ -5,10 +5,12 @@ from fastapi import FastAPI, Query
 from pydantic import BaseModel, Field
 
 from budget import calculate_budget
-from regional import RegionalProfile, compare_destinations
-from regional_catalog import DESTINATIONS
+from itinerary import ItineraryRequest, build_itinerary
+from regional import DESTINATION_POSTCODES, RegionalProfile, compare_destinations
+from regional_catalog import DESTINATIONS, NSW_RENT, QLD_RENT
 from recommendation import MONTHS, SOURCE_URL, recommend_destination
 from visa import Sector, Visa, map_areas, postcode_match, sector_options
+from weekly_budget import weekly_catalog
 from zone_catalog import SOURCES, ZONES
 
 
@@ -38,7 +40,7 @@ def recommendation(month: Annotated[int, Query(ge=1, le=12)]):
 
 @app.get("/api/zones")
 def zones():
-    return [
+    budget_catalog = [
         {
             "city": city,
             "rent_source": SOURCES[city][0],
@@ -50,6 +52,25 @@ def zones():
         }
         for city, city_zones in ZONES.items()
     ]
+    state_sources = {
+        "Queensland": (QLD_RENT, SOURCES["Brisbane"][1]),
+        "New South Wales": (NSW_RENT, SOURCES["Sídney"][1]),
+    }
+    for destination in DESTINATIONS:
+        if destination.name not in ZONES:
+            rent_source, transit_source = state_sources[destination.state]
+            budget_catalog.append({
+                "city": destination.name,
+                "rent_source": rent_source,
+                "transit_source": transit_source,
+                "zones": [{"name": destination.name, "costs": None}],
+            })
+    return budget_catalog
+
+
+@app.get("/api/budget/weekly")
+def budget_weekly(has_car: bool = False):
+    return weekly_catalog(has_car)
 
 
 @app.post("/api/budget/compare")
@@ -68,7 +89,14 @@ def compare(request: Comparison):
 
 @app.get("/api/regional/destinations")
 def regional_destinations():
-    return [{"name": destination.name, "state": destination.state} for destination in DESTINATIONS]
+    return [
+        {
+            "name": destination.name,
+            "state": destination.state,
+            "postcode": DESTINATION_POSTCODES[destination.name],
+        }
+        for destination in DESTINATIONS
+    ]
 
 
 @app.post("/api/regional/compare")
@@ -92,3 +120,8 @@ def visa_postcode(
     work_date: date | None = None,
 ):
     return postcode_match(visa, sector, postcode, work_date or date.today())
+
+
+@app.post("/api/itinerary")
+def itinerary(request: ItineraryRequest):
+    return build_itinerary(request)

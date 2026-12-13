@@ -1,15 +1,12 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiStatus } from './ApiStatus.jsx';
+import { RoomOffers } from './RoomOffers.jsx';
 import { RegionalComparison } from './RegionalComparison.jsx';
+import { WeeklyEstimate } from './WeeklyEstimate.jsx';
 import { VisaMap } from './VisaMap.jsx';
 import { useApi } from './api.js';
 import './style.css';
-
-const MONTHS = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
 
 const COSTS = {
   temporary_stay: 'Alojamiento temporal al llegar',
@@ -18,31 +15,6 @@ const COSTS = {
   weekly_transport: 'Transporte semanal',
   weekly_basics: 'Gastos básicos semanales',
 };
-
-function Recommendation({ month, setMonth }) {
-  const request = useApi(`/api/recommendation?month=${month}`);
-  const result = request.data;
-
-  return (
-    <section className="panel" aria-labelledby="arrival-heading">
-      <h2 id="arrival-heading">Primer destino</h2>
-      <label className="field">
-        Mes de llegada
-        <select value={month} onChange={event => setMonth(Number(event.target.value))}>
-          {MONTHS.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
-        </select>
-      </label>
-      <ApiStatus request={request} action="obtener la recomendación de llegada" />
-      {result && (
-        <>
-          <h3>Destino sugerido por menor precipitación: {result.city}</h3>
-          <p>{result.explanation}</p>
-          <p className="muted">Medias históricas · <a href={result.source}>Bureau of Meteorology</a></p>
-        </>
-      )}
-    </section>
-  );
-}
 
 function RadioOptions({ label, options, value, onChange, name }) {
   return (
@@ -100,45 +72,73 @@ function ZoneResult({ result }) {
   );
 }
 
-function BudgetComparison({ cities }) {
+function BudgetComparison({ cities, mode, setMode }) {
   const [cityName, setCityName] = useState(cities[0].city);
   const [budget, setBudget] = useState('2000');
   const [reserve, setReserve] = useState('200');
-  const [mode, setMode] = useState('Sin coche');
   const [edits, setEdits] = useState({});
-  const city = cities.find(item => item.city === cityName);
-  const costKey = (zone, field) => JSON.stringify([cityName, zone.name, field, field === 'weekly_transport' ? mode : null]);
+  const allCities = cityName === 'all';
+  const selectedCities = allCities ? cities : cities.filter(item => item.city === cityName);
+  const city = selectedCities[0];
+  const visibleZones = selectedCities.flatMap(item => item.zones.map(zone => ({ ...zone, city: item.city })));
+  const costKey = (zone, field) => JSON.stringify([zone.city, zone.name, field, field === 'weekly_transport' ? mode : null]);
   const costValue = (zone, field) => edits[costKey(zone, field)]
-    ?? (field === 'weekly_transport' && mode === 'Con coche' ? 100 : zone.costs[field]);
+    ?? (field === 'weekly_transport' && mode === 'Con coche' && zone.costs ? 100 : zone.costs?.[field] ?? '');
 
-  const zones = Object.fromEntries(city.zones.map(zone => [
-    zone.name,
-    Object.fromEntries(Object.keys(COSTS).map(field => [field, Number(costValue(zone, field))])),
+  const completedZones = visibleZones
+    .map(zone => [zone.name, Object.fromEntries(Object.keys(COSTS).map(field => [field, costValue(zone, field)]))])
+    .filter(([name, costs]) => Object.values(costs).every(value => value !== ''));
+  const zones = Object.fromEntries(completedZones.map(([name, costs]) => [
+    name,
+    Object.fromEntries(Object.entries(costs).map(([field, value]) => [field, Number(value)])),
   ]));
   const body = JSON.stringify({ budget: Number(budget), reserve: Number(reserve), zones });
-  const request = useApi('/api/budget/compare', body);
+  const request = useApi(completedZones.length ? '/api/budget/compare' : null, body);
   const results = request.data?.results ?? {};
-  const hasPrevious = city.zones.some(zone => results[zone.name]);
+  const hasPrevious = completedZones.some(([name]) => results[name]);
 
   return (
     <>
-      <RadioOptions label="Ciudad para comparar" options={cities.map(item => item.city)} value={cityName} onChange={setCityName} name="city" />
-      <p className="source-links">
-        <a href={city.rent_source}>Consultar alquileres por zona</a>
-        <a href={city.transit_source}>Consultar la red de transporte público</a>
-      </p>
+      <label className="field">
+        Ciudad para comparar
+        <select value={cityName} onChange={event => setCityName(event.target.value)}>
+          <option value="all">Todas las ciudades y pueblos</option>
+          {cities.map(item => <option key={item.city}>{item.city}</option>)}
+        </select>
+      </label>
+      {allCities ? (
+        <details className="profile-details">
+          <summary>Fuentes de alquiler y transporte por destino</summary>
+          {cities.map(item => (
+            <p className="source-links" key={item.city}>
+              <a href={item.rent_source}>Alquileres en {item.city}</a>
+              <a href={item.transit_source}>Transporte público en {item.city}</a>
+            </p>
+          ))}
+        </details>
+      ) : (
+        <p className="source-links">
+          <a href={city.rent_source}>Consultar alquileres por zona</a>
+          <a href={city.transit_source}>Consultar la red de transporte público</a>
+        </p>
+      )}
       <div className="grid">
         <AmountInput label="Presupuesto inicial (AUD)" value={budget} onChange={setBudget} />
         <AmountInput label="Colchón para imprevistos (AUD)" value={reserve} onChange={setReserve} />
       </div>
       <RadioOptions label="Cómo planeas moverte al llegar" options={['Sin coche', 'Con coche']} value={mode} onChange={setMode} name="mode" />
+      <WeeklyEstimate city={cityName} hasCar={mode === 'Con coche'} />
+      <h3>Presupuesto para instalarte</h3>
       <ApiStatus request={request} action="calcular el presupuesto" previous={hasPrevious} />
-      {hasPrevious && request.data.warning && <p className="notice">{request.data.warning}</p>}
+      {hasPrevious && completedZones.length === visibleZones.length && request.data.warning && (
+        <p className="notice">{request.data.warning}</p>
+      )}
       <div className="grid">
-        {city.zones.map(zone => (
+        {visibleZones.map(zone => (
           <article className="zone" key={zone.name}>
             <h3>{zone.name}</h3>
-            <details>
+            {allCities && zone.name !== zone.city && <p className="muted">{zone.city}</p>}
+            <details open={zone.costs === null && !allCities ? true : undefined}>
               <summary>Editar costes de {zone.name}</summary>
               {Object.entries(COSTS).map(([field, label]) => (
                 <AmountInput
@@ -155,39 +155,62 @@ function BudgetComparison({ cities }) {
                 />
               ))}
             </details>
-            <ZoneResult result={results[zone.name]} />
+            {Object.hasOwn(zones, zone.name)
+              ? <ZoneResult result={results[zone.name]} />
+              : <p className="muted">Introduce todos los costes para calcular el presupuesto. Usa 0 si un gasto no aplica.</p>}
           </article>
         ))}
       </div>
+      <RoomOffers cities={cities} selectedCity={cityName} />
     </>
   );
 }
 
-function Budget() {
+function Budget({ mode, setMode }) {
   const request = useApi('/api/zones');
   return (
-    <section className="panel" aria-labelledby="budget-heading">
+    <section className="panel" id="presupuesto" aria-labelledby="budget-heading">
       <h2 id="budget-heading">Presupuesto y movilidad por zona</h2>
       <p className="muted">
         Importes de ejemplo por persona en AUD. Edita los costes con tus cotizaciones.
         Cuenta como alojamiento temporal solo la estancia previa al alquiler.
       </p>
+      {request.data && <p><a href="#ofertas">Ir a ofertas de habitaciones</a></p>}
       <ApiStatus request={request} action="cargar las zonas" />
-      {request.data && <BudgetComparison cities={request.data} />}
+      {request.data && <BudgetComparison cities={request.data} mode={mode} setMode={setMode} />}
     </section>
   );
 }
 
 function App() {
-  const [month, setMonth] = useState(1);
+  const [mode, setMode] = useState('Sin coche');
   return (
-    <main>
-      <h1>Ruta Australia</h1>
-      <Recommendation month={month} setMonth={setMonth} />
-      <RegionalComparison month={month} months={MONTHS} />
-      <Budget />
-      <VisaMap />
-    </main>
+    <>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <a className="site-brand" href="#inicio"><span aria-hidden="true" className="brand-mark" />Ruta Australia</a>
+          <nav aria-label="Secciones de Ruta Australia">
+            <a href="#destinos">Destinos</a>
+            <a href="#presupuesto">Presupuesto</a>
+            <a href="#ruta">Ruta</a>
+            <a href="#visa-map">Mapa de visados</a>
+          </nav>
+        </div>
+      </header>
+      <main id="inicio">
+        <div className="hero">
+          <h1>Ruta Australia</h1>
+          <p>Compara dónde aterrizar, cuánto cuesta instalarte y dónde puede contar tu trabajo para el siguiente visado.</p>
+          <div className="hero-actions">
+            <a className="hero-link" href="#destinos">Explorar destinos <span aria-hidden="true">→</span></a>
+            <a className="hero-secondary" href="#presupuesto">Calcular presupuesto</a>
+          </div>
+        </div>
+        <RegionalComparison hasCar={mode === 'Con coche'} />
+        <Budget mode={mode} setMode={setMode} />
+        <VisaMap hasCar={mode === 'Con coche'} />
+      </main>
+    </>
   );
 }
 

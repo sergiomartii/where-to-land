@@ -19,11 +19,13 @@ test('un error 500 mantiene los importes y permite reintentar el cálculo', asyn
 
 test('una petición sin respuesta agota el plazo y la pantalla permite reintentar', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Destino sugerido.*Melbourne/ })).toBeVisible();
+  const comparison = page.getByRole('region', { name: 'Compara destinos y ciudades' });
+  const cairns = comparison.getByRole('article').filter({ has: page.getByRole('heading', { name: /Cairns/ }) });
+  await expect(cairns.getByText(/404.8 mm de lluvia/)).toBeVisible();
 
   let release;
   const stalled = new Promise(resolve => { release = resolve; });
-  await page.route('**/api/recommendation?month=7', async route => {
+  await page.route('**/api/regional/compare', async route => {
     await stalled;
     await route.abort();
   }, { times: 1 });
@@ -32,7 +34,7 @@ test('una petición sin respuesta agota el plazo y la pantalla permite reintenta
   try {
     await month.selectOption('7');
     await expect(page.getByRole('alert')).toContainText(
-      'No se pudo obtener la recomendación de llegada', { timeout: 8000 },
+      'No se pudo comparar los destinos regionales', { timeout: 8000 },
     );
     await expect(month).toHaveValue('7');
     await expect(page.getByRole('heading', { name: 'Presupuesto y movilidad por zona' })).toBeVisible();
@@ -41,6 +43,6 @@ test('una petición sin respuesta agota el plazo y la pantalla permite reintenta
     release();
   }
   await page.getByRole('button', { name: 'Reintentar' }).click();
-  await expect(page.getByRole('heading', { name: /Destino sugerido.*Darwin/ })).toBeVisible();
+  await expect(cairns.getByText(/33.2 mm de lluvia/)).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 });

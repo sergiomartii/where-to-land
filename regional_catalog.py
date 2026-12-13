@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 CHECKED_ON = "2026-12-10"
 QLD_RENT = "https://www.rta.qld.gov.au/forms-resources/rta-data-releases/median-rents-quick-finder"
+VIC_RENT = "https://www.housing.vic.gov.au/what-does-rent-cost-victoria"
 NSW_RENT = "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rent-check"
 
 
@@ -89,5 +90,35 @@ DESTINATIONS = (
         harvest_months=(11, 12, 1),
         harvest_source="https://www.dpi.nsw.gov.au/__data/assets/pdf_file/0007/1185154/Orchard-plant-protection-guide-2024.pdf#page=18",
         harvest_window="cosecha de cerezas de Orange, de noviembre a enero",
+    ),
+    Destination(
+        "Sídney", "New South Wales", "Sydney Observatory Hill (serie hasta 2020)", "066062",
+        (26.0, 25.8, 24.8, 22.5, 19.5, 17.0, 16.4, 17.9, 20.1, 22.2, 23.7, 25.3),
+        (101.2, 119.3, 131.6, 126.5, 117.4, 133.1, 96.3, 80.2, 68.1, 76.7, 83.8, 77.1),
+        "Capital de New South Wales, con barrios junto al puerto, playas y una amplia oferta cultural.",
+        ("city", "social"),
+        "https://www.australia.com/en/places/sydney-and-surrounds/guide-to-sydney.html",
+        tourism_months=(11, 12, 1, 2),
+        housing_peak_months=(11, 12, 1, 2),
+    ),
+    Destination(
+        "Melbourne", "Victoria", "Melbourne Olympic Park", "086338",
+        (26.8, 25.9, 24.3, 20.9, 17.6, 14.9, 14.5, 15.6, 18.1, 20.6, 22.1, 24.7),
+        (53.3, 26.3, 36.4, 63.0, 46.5, 42.1, 41.0, 47.0, 41.0, 68.0, 67.4, 50.2),
+        "Capital de Victoria, con tranvías, cafés, arte y eventos deportivos.",
+        ("city", "social"),
+        "https://www.australia.com/en-gb/places/melbourne-and-surrounds/guide-to-melbourne.html",
+        tourism_months=(11, 12, 1, 2),
+        housing_peak_months=(11, 12, 1, 2),
+    ),
+    Destination(
+        "Brisbane", "Queensland", "Brisbane", "040913",
+        (30.4, 30.2, 29.1, 27.2, 24.5, 22.1, 22.0, 23.5, 25.7, 27.1, 28.4, 29.7),
+        (140.0, 171.7, 146.9, 63.3, 74.5, 56.2, 31.1, 33.3, 27.6, 89.9, 101.1, 137.9),
+        "Capital de Queensland, con barrios ribereños, ferris y actividades culturales.",
+        ("city", "social"),
+        "https://www.australia.com/en-us/places/brisbane-and-surrounds/guide-to-brisbane.html",
+        tourism_months=(11, 12, 1, 2),
+        housing_peak_months=(11, 12, 1, 2),
     ),
 )

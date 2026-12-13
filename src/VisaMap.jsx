@@ -3,6 +3,7 @@ import { ApiStatus } from './ApiStatus.jsx';
 import { useApi } from './api.js';
 import { VisaFilters } from './VisaFilters.jsx';
 import { VisaMapCanvas } from './VisaMapCanvas.jsx';
+import { WeeklyEstimate } from './WeeklyEstimate.jsx';
 
 const ABS_SOURCE = 'https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-4-july-2026-june-2031/access-and-downloads/digital-boundary-files';
 const VISA_CHANGES = 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-whm-visa-application-rules-subclasses-417-462';
@@ -13,7 +14,7 @@ const POSTCODE_STATUS = {
   unknown: 'Código sin datos de referencia en esta capa. Compruébalo en la fuente oficial.',
 };
 
-function PostcodeDetails({ code, filters }) {
+function PostcodeDetails({ code, filters, city, hasCar }) {
   const request = useApi(`/api/visa/postcode?${filters}&postcode=${code}`);
   const result = request.data?.postcode === code && !request.pending && !request.error ? request.data : null;
   return (
@@ -28,11 +29,12 @@ function PostcodeDetails({ code, filters }) {
           {!result.has_boundary && <p>El ABS carece de un polígono postal para este código.</p>}
         </>
       )}
+      {city && <WeeklyEstimate city={city} hasCar={hasCar} id="estimacion-semanal-mapa" />}
     </div>
   );
 }
 
-export function VisaMap() {
+export function VisaMap({ hasCar }) {
   const [visa, setVisa] = useState('417');
   const [sector, setSector] = useState('agriculture');
   const [workDate, setWorkDate] = useState('');
@@ -43,8 +45,10 @@ export function VisaMap() {
   if (workDate) params.set('work_date', workDate);
   const filters = params.toString();
   const geometry = useApi('/visa-map-geometry.json');
+  const places = useApi('/api/regional/destinations');
   const areas = useApi(`/api/visa/areas?${filters}`);
   const selected = selection?.type === 'postcode' ? selection.value : null;
+  const selectedCity = places.data?.find(place => place.postcode === selected)?.name;
   const current = areas.pending || areas.error ? null : areas.data;
   const layer = current ?? { postcodes: [], councils: {} };
 
@@ -83,6 +87,7 @@ export function VisaMap() {
         </form>
       </div>
       <ApiStatus request={geometry} action="cargar la geometría del mapa" previous={false} />
+      {places.error && <ApiStatus request={places} action="cargar los nombres de las localidades" />}
       <ApiStatus request={areas} action="cargar las zonas del filtro" previous={false} />
       {current && (
         <>
@@ -95,17 +100,19 @@ export function VisaMap() {
       {geometry.data && (
         <>
           <div className="choices map-legend">
-            <span className="legend-postcode">Código con coincidencia</span>
+            <span className="legend-postcode">Zona válida para la extensión según el filtro</span>
+            <span className="legend-outside">Zona no válida para la extensión según el filtro</span>
             <span className="legend-council">Área declarada · comprueba la dirección</span>
           </div>
           <VisaMapCanvas
-            key={focus.request} geometry={geometry.data} areas={layer} selected={selected} focused={focus.code}
+            key={focus.request} geometry={geometry.data} areas={layer} ready={Boolean(current)} selected={selected} focused={focus.code}
+            places={places.data ?? []}
             onSelect={code => setSelection({ type: 'postcode', value: code })}
             onCouncil={code => setSelection({ type: 'council', value: code })}
           />
         </>
       )}
-      {selected && <PostcodeDetails key={`${selected}:${filters}`} code={selected} filters={filters} />}
+      {selected && <PostcodeDetails code={selected} filters={filters} city={selectedCity} hasCar={hasCar} />}
       {selection?.type === 'council' && current?.councils[selection.value] && (
         <div className="zone postcode-detail">
           <h3>{current.councils[selection.value]}</h3>

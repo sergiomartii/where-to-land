@@ -17,7 +17,9 @@ test('el mapa nacional cambia de zonas por visado, sector y fecha', async ({ pag
   await sector.selectOption('fishing');
   await expect(orange).toHaveClass(/map-match/);
   await visa.selectOption('462');
-  await expect(orange).not.toHaveClass(/map-match/);
+  await expect(orange).toHaveClass(/map-outside/);
+  await expect(section.getByText('Zona válida para la extensión según el filtro', { exact: true })).toBeVisible();
+  await expect(section.getByText('Zona no válida para la extensión según el filtro', { exact: true })).toBeVisible();
   await expect(canvas.locator('[data-postcode="0800"]')).toHaveClass(/map-match/);
   await expect(sector.locator('option[value="mining"]')).toHaveCount(0);
   await expect(section.getByText('Fuera de las áreas del filtro seleccionado.')).toBeVisible();
@@ -39,19 +41,57 @@ test('el mapa nacional cambia de zonas por visado, sector y fecha', async ({ pag
 test('la lista ordenada modifica las sugerencias y acepta la prioridad de extensión', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Mes de llegada').selectOption('7');
-  const section = page.getByRole('region', { name: 'Compara Queensland y New South Wales' });
+  const section = page.getByRole('region', { name: 'Compara destinos y ciudades' });
   const add = section.getByLabel('Añadir prioridad');
   await add.selectOption('social');
   await add.selectOption('city');
   await section.getByRole('button', { name: 'Quitar Naturaleza' }).click();
-  const first = section.getByRole('heading', { level: 3 }).first();
-  await expect(first).toHaveText('1. Airlie Beach');
+  const orderedDestinations = () => section.getByRole('group', { name: 'Destinos ordenados' }).getByRole('heading', { level: 3 }).allTextContents();
+  const comesFirst = async (before, after) => {
+    const destinations = await orderedDestinations();
+    return destinations.findIndex(title => title.endsWith(before)) < destinations.findIndex(title => title.endsWith(after));
+  };
+  await expect.poll(() => comesFirst('Airlie Beach', 'Cairns')).toBe(true);
   await section.getByRole('button', { name: 'Subir Vida urbana' }).click();
-  await expect(first).toHaveText('1. Cairns');
+  await expect.poll(() => comesFirst('Cairns', 'Airlie Beach')).toBe(true);
 
   await add.selectOption('extension');
   await section.getByRole('button', { name: 'Subir Trabajar para la extensión' }).click();
   await section.getByLabel('¿Qué visado tienes?').selectOption('462');
   await section.getByLabel('Sector para la extensión').selectOption('hospitality');
   await expect(section.getByText(/El código de referencia 4870 figura para turismo y hostelería con la subclase 462/)).toBeVisible();
+});
+
+test('las nueve localidades del comparador aparecen etiquetadas y abren su código postal', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.getByRole('group', { name: 'Mapa de zonas de trabajo especificado en Australia' });
+  for (const name of ['Cairns', 'Port Douglas', 'Airlie Beach', 'Noosa', 'Byron Bay', 'Orange', 'Sídney', 'Melbourne', 'Brisbane']) {
+    await expect(canvas.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await canvas.getByText('Port Douglas', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Código postal 4877' })).toBeVisible();
+  await canvas.getByRole('button', { name: 'Sídney', exact: true }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Código postal 2000' })).toBeVisible();
+});
+
+test('la localidad seleccionada muestra el presupuesto semanal y sus tarifas de hostal', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.getByRole('group', { name: 'Mapa de zonas de trabajo especificado en Australia' });
+  const map = page.getByRole('region', { name: 'Mapa de trabajo elegible en Australia' });
+  const estimate = map.getByRole('region', { name: '¿Cuánto cuesta una semana?' });
+
+  await canvas.getByRole('button', { name: 'Port Douglas', exact: true }).press('Enter');
+  await expect(estimate.getByRole('heading', { name: 'Semana en Port Douglas' })).toBeVisible();
+  await expect(estimate.getByText('310–428 AUD')).toBeVisible();
+  await expect(estimate.getByText('Desde 203 AUD')).toBeVisible();
+  await estimate.getByText('Tarifas de referencia y fuente').click();
+  await expect(estimate.getByRole('link', { name: 'Port Douglas Backpackers' })).toBeVisible();
+  await expect(estimate.getByText(/29 AUD\/noche/)).toBeVisible();
+
+  await page.getByRole('radio', { name: 'Con coche' }).check();
+  await expect(estimate.getByText('375–508 AUD')).toBeVisible();
+
+  await canvas.getByRole('button', { name: 'Orange', exact: true }).press('Enter');
+  await expect(estimate.getByText('Alojamiento pendiente')).toBeVisible();
+  await expect(estimate.getByText('Subtotal sin alojamiento · 172–305 AUD')).toBeVisible();
 });

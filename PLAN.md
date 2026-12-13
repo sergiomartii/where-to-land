@@ -16,7 +16,7 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 ## Fase 2 · Presupuesto y movilidad por zona
 
-- [x] Comparar el coste de instalarse y vivir por zonas en ciudades como Sídney, Melbourne y Brisbane. Incluir alojamiento, fianza cuando corresponda, transporte, gastos básicos y un colchón para imprevistos.
+- [x] Comparar el coste de instalarse y vivir por zonas en Sídney, Melbourne, Brisbane y el resto de destinos del catálogo, individualmente o en conjunto. Incluir alojamiento, fianza cuando corresponda, transporte, gastos básicos y un colchón para imprevistos.
 - [x] Mostrar el dinero restante y las semanas que cubre sin ingresos. Comparar el coste semanal de moverse con o sin coche y enlazar la red de transporte público.
 
 **Comprobación:** Con 2.000 AUD de presupuesto, 800 AUD de coste inicial, 200 AUD de colchón y 250 AUD de gasto semanal, la app calcula cuatro semanas sin ingresos. Cambiar la opción de movilidad modifica el coste semanal y recalcula las semanas sin ingresos. Si todas las zonas superan el presupuesto, lo indica.
@@ -30,12 +30,12 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 ## Fase 3 · Temporadas y prioridades
 
-- [x] Comparar destinos de Queensland y New South Wales por clima mensual, contratación por sector, disponibilidad de alojamiento y prioridades de ahorro, trabajo, vida social, ciudad o naturaleza.
+- [x] Comparar destinos de Queensland y New South Wales por clima mensual, contratación por sector, disponibilidad de alojamiento y prioridades de ahorro, trabajo, vida social, ciudad o naturaleza. Incluir Sídney, Melbourne y Brisbane.
 - [x] Evaluar ciudades regionales y pueblos pequeños. En Queensland, empezar por Cairns, Port Douglas, Airlie Beach y Noosa. En New South Wales, empezar por Byron Bay y Orange. Comprobar los datos disponibles antes de recomendar cada localidad.
 - [x] Usar, cuando sea relevante, datos opcionales sobre alojamiento o contactos al llegar, acompañantes, nivel de inglés y experiencia laboral.
 - [x] Mostrar las fuentes y sus fechas de consulta e indicar los datos que faltan.
 
-**Comprobación:** Con datos de prueba, cambiar el mes o el sector prioritario cambia el orden de dos destinos asequibles y la app explica qué factor influyó. El catálogo se limita a Queensland y New South Wales y la comparación funciona aunque se omitan los datos opcionales.
+**Comprobación:** Con datos de prueba, cambiar el mes o el sector prioritario cambia el orden de dos destinos asequibles y la app explica qué factor influyó. El catálogo reúne los destinos regionales de Queensland y New South Wales y las tres capitales elegidas. La comparación funciona aunque se omitan los datos opcionales.
 
 ## Mapa nacional y prioridades ordenadas
 
@@ -46,10 +46,10 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 ## Fase 4 · Ruta por etapas y alternativa
 
-- [ ] Proponer destinos, fechas y costes de estancia y traslado durante la vigencia del visado.
-- [ ] Recalcular las etapas pendientes cuando cambien los objetivos, las fechas o el dinero disponible. Incluir una alternativa si la persona sigue sin trabajo al llegar a su límite de gasto.
+- [x] Proponer destinos, fechas y costes de estancia y traslado durante la vigencia del visado.
+- [x] Recalcular las etapas pendientes cuando cambien los objetivos, las fechas o el dinero disponible. Incluir una alternativa si la persona sigue sin trabajo al llegar a su límite de gasto.
 
-**Comprobación:** Si la persona sigue sin ingresos y el próximo traslado consumiría el colchón, la app propone una etapa más económica cuando exista y conserva la etapa ya iniciada.
+**Comprobación:** Si la persona sigue sin ingresos y el próximo traslado consumiría el colchón, la app propone una etapa más económica cuando exista y conserva la etapa ya iniciada. Las pruebas de API y navegador verifican el cambio de Cairns a Orange al actualizar el sector y el saldo. La API también verifica que la ruta termina en la fecha de vencimiento indicada o al alcanzar el límite de gasto.
 
 ## Fase 5 · Planificar una extensión
 

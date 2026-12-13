@@ -1,7 +1,13 @@
 import { useState } from 'react';
+import { ItineraryPlanner } from './ItineraryPlanner.jsx';
 import { ApiStatus } from './ApiStatus.jsx';
 import { useApi } from './api.js';
 import { VisaFilters } from './VisaFilters.jsx';
+
+const MONTHS = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+];
 
 const PRIORITIES = {
   work: 'Trabajo',
@@ -105,13 +111,14 @@ function DestinationCard({ destination, rank }) {
   );
 }
 
-function RegionalForm({ month, months, catalog }) {
+function RegionalForm({ catalog, hasCar }) {
+  const [month, setMonth] = useState(1);
   const [profile, setProfile] = useState(INITIAL);
   const [priorities, setPriorities] = useState(['nature']);
   const [quotes, setQuotes] = useState({});
   const change = field => value => setProfile(previous => ({ ...previous, [field]: value }));
   const places = Object.fromEntries(catalog.map(place => [place.name, place.name]));
-  const body = JSON.stringify({
+  const planningProfile = {
     month,
     priorities,
     visa: priorities.includes('extension') ? profile.visa || null : null,
@@ -125,14 +132,21 @@ function RegionalForm({ month, months, catalog }) {
     english: profile.english || null,
     experience: profile.experience === '' ? null : profile.experience === 'yes',
     quotes: Object.fromEntries(Object.entries(quotes).filter(([, value]) => value !== '').map(([name, value]) => [name, Number(value)])),
-  });
-  const request = useApi('/api/regional/compare', body);
+  };
+  const request = useApi('/api/regional/compare', JSON.stringify(planningProfile));
 
   return (
     <>
-      <p>Comparación para <strong>{months[month - 1].toLowerCase()}</strong>. Puedes cambiar el mes en «Primer destino».</p>
+      <div className="grid">
+        <label className="field">
+          Mes de llegada
+          <select value={month} onChange={event => setMonth(Number(event.target.value))}>
+            {MONTHS.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
+          </select>
+        </label>
+        <SelectField label="Sector de trabajo" options={SECTORS} value={profile.sector} onChange={change('sector')} empty="Sin preferencia" />
+      </div>
       <PriorityOrder priorities={priorities} setPriorities={setPriorities} />
-      <SelectField label="Sector de trabajo" options={SECTORS} value={profile.sector} onChange={change('sector')} empty="Sin preferencia" />
       {priorities.includes('extension') && (
         <>
           <VisaFilters
@@ -168,24 +182,26 @@ function RegionalForm({ month, months, catalog }) {
       {request.data && (
         <>
           {request.data.guidance.length > 0 && <ul>{request.data.guidance.map(item => <li key={item}>{item}</li>)}</ul>}
-          <div className="grid">
+          <div className="grid" role="group" aria-label="Destinos ordenados">
             {request.data.destinations.map((destination, index) => (
               <DestinationCard key={destination.name} destination={destination} rank={index + 1} />
             ))}
           </div>
         </>
       )}
+      <ItineraryPlanner profile={planningProfile} budgetInput={profile.budget} onBudget={change('budget')} hasCar={hasCar} />
     </>
   );
 }
 
-export function RegionalComparison({ month, months }) {
+export function RegionalComparison({ hasCar }) {
   const request = useApi('/api/regional/destinations');
   return (
-    <section className="panel" aria-labelledby="regional-heading">
-      <h2 id="regional-heading">Compara Queensland y New South Wales</h2>
-      <ApiStatus request={request} action="cargar los destinos regionales" />
-      {request.data && <RegionalForm month={month} months={months} catalog={request.data} />}
+    <section className="panel" id="destinos" aria-labelledby="regional-heading">
+      <h2 id="regional-heading">Compara destinos y ciudades</h2>
+      <p className="muted">Queensland, New South Wales y Melbourne (Victoria).</p>
+      <ApiStatus request={request} action="cargar los destinos" />
+      {request.data && <RegionalForm catalog={request.data} hasCar={hasCar} />}
     </section>
   );
 }

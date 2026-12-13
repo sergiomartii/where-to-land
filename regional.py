@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from regional_catalog import CHECKED_ON, DESTINATIONS, NSW_RENT, QLD_RENT
+from regional_catalog import CHECKED_ON, DESTINATIONS, NSW_RENT, QLD_RENT, VIC_RENT
 from visa import HOME_AFFAIRS, SECTORS, Sector, Visa, postcode_match
 
 
@@ -20,6 +20,7 @@ Priority = Literal["savings", "work", "social", "city", "nature", "extension"]
 DESTINATION_POSTCODES = {
     "Cairns": "4870", "Port Douglas": "4877", "Airlie Beach": "4802",
     "Noosa": "4567", "Byron Bay": "2481", "Orange": "2800",
+    "Sídney": "2000", "Melbourne": "3000", "Brisbane": "4000",
 }
 
 
@@ -37,7 +38,7 @@ class RegionalProfile(BaseModel):
     local_contact: str | None = None
     english: Literal["basic", "intermediate", "advanced"] | None = None
     experience: bool | None = None
-    quotes: Annotated[dict[str, Money], Field(max_length=6)] = Field(default_factory=dict)
+    quotes: Annotated[dict[str, Money], Field(max_length=len(DESTINATIONS))] = Field(default_factory=dict)
 
     @field_validator("priorities")
     @classmethod
@@ -68,7 +69,7 @@ def compare_destinations(profile: RegionalProfile):
             source("Perfil local y temporada turística", destination.tourism_source),
             source(
                 "Alquileres de referencia por código postal",
-                QLD_RENT if destination.state == "Queensland" else NSW_RENT,
+                {"Queensland": QLD_RENT, "New South Wales": NSW_RENT, "Victoria": VIC_RENT}[destination.state],
             ),
         ]
         if destination.name == "Port Douglas":

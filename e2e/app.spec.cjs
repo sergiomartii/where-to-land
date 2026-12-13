@@ -5,16 +5,21 @@ test('la aplicación abre y muestra su nombre', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Ruta Australia' })).toBeVisible();
 });
 
-test('cambiar de enero a julio actualiza el destino y el motivo', async ({ page }) => {
+test('el mes de llegada y el presupuesto se aplican al mismo comparador', async ({ page }) => {
   await page.goto('/');
-  const destination = page.getByRole('heading', { name: /Destino sugerido/ });
+  const comparison = page.getByRole('region', { name: 'Compara destinos y ciudades' });
+  const cairns = comparison.getByRole('article').filter({ has: page.getByRole('heading', { name: /Cairns/ }) });
+  await expect(cairns.getByText(/404.8 mm de lluvia/)).toBeVisible();
 
-  await expect(destination).toContainText('Melbourne');
-  await expect(page.getByText('En enero, la precipitación media es de 40 mm en Melbourne y 466 mm en Darwin.')).toBeVisible();
+  await comparison.getByText('Presupuesto y otros datos opcionales', { exact: true }).click();
+  const budget = comparison.getByRole('spinbutton', { name: 'Presupuesto total del grupo (AUD)' });
+  await budget.fill('2000');
+  await comparison.getByRole('spinbutton', { name: 'Coste de cuatro semanas en Cairns (AUD)' }).fill('1600');
+  await expect(cairns.getByText(/400 AUD/)).toBeVisible();
 
-  await page.getByRole('combobox', { name: 'Mes de llegada' }).selectOption('7');
-
-  await expect(destination).toContainText('Darwin');
-  await expect(page.getByText('En julio, la precipitación media es de 1 mm en Darwin y 39 mm en Melbourne.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Bureau of Meteorology' })).toBeVisible();
+  await comparison.getByRole('combobox', { name: 'Mes de llegada' }).selectOption('7');
+  await expect(cairns.getByText(/33.2 mm de lluvia/)).toBeVisible();
+  await expect(cairns.getByText(/400 AUD/)).toBeVisible();
+  await expect(budget).toHaveValue('2000');
+  await expect(page.getByRole('heading', { name: 'Primer destino', exact: true })).toHaveCount(0);
 });

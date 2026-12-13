@@ -68,8 +68,10 @@ class VisaApiTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.status_code, 200)
             return response.json()["destinations"]
 
-        self.assertEqual((await first(["social", "city"]))[0]["name"], "Airlie Beach")
-        self.assertEqual((await first(["city", "social"]))[0]["name"], "Cairns")
+        social_first = [item["name"] for item in await first(["social", "city"])]
+        city_first = [item["name"] for item in await first(["city", "social"])]
+        self.assertLess(social_first.index("Airlie Beach"), social_first.index("Cairns"))
+        self.assertLess(city_first.index("Cairns"), city_first.index("Airlie Beach"))
         for visa, expected in (("417", "figura para pesca"), ("462", "fuera de las coincidencias")):
             destinations = await first(["extension", "social"], visa)
             byron = next(item for item in destinations if item["name"] == "Byron Bay")

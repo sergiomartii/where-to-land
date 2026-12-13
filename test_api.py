@@ -34,7 +34,9 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         response = await self.client.get("/api/zones")
         self.assertEqual(response.status_code, 200)
         catalog = {item["city"]: item for item in response.json()}
-        self.assertEqual(set(catalog), {"Sídney", "Melbourne", "Brisbane"})
+        comparison = await self.client.get("/api/regional/destinations")
+        self.assertEqual(set(catalog), {item["name"] for item in comparison.json()})
+        self.assertEqual(catalog["Cairns"]["zones"], [{"name": "Cairns", "costs": None}])
         parramatta = next(zone for zone in catalog["Sídney"]["zones"] if zone["name"] == "Parramatta")
         self.assertEqual(parramatta["costs"], COSTS)
 

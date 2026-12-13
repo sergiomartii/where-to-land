@@ -16,18 +16,18 @@ class RegionalTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 200)
         return response.json()
 
-    async def test_only_queensland_and_new_south_wales_and_optional_fields(self):
+    async def test_catalog_includes_metro_and_regional_destinations_with_optional_fields(self):
         response = await self.client.get("/api/regional/destinations")
         self.assertEqual(response.status_code, 200)
         catalog = response.json()
-        self.assertEqual({row["state"] for row in catalog}, {"Queensland", "New South Wales"})
+        self.assertEqual({row["state"] for row in catalog}, {"Queensland", "New South Wales", "Victoria"})
         self.assertEqual(
             {row["name"] for row in catalog},
-            {"Cairns", "Port Douglas", "Airlie Beach", "Noosa", "Byron Bay", "Orange"},
+            {"Cairns", "Port Douglas", "Airlie Beach", "Noosa", "Byron Bay", "Orange", "Sídney", "Melbourne", "Brisbane"},
         )
         for month in range(1, 13):
             result = await self.compare(month=month, priority="nature")
-            self.assertEqual(len(result["destinations"]), 6)
+            self.assertEqual(len(result["destinations"]), 9)
             self.assertTrue(all(row["budget_margin"] is None for row in result["destinations"]))
             for row in result["destinations"]:
                 self.assertTrue(row["missing"])

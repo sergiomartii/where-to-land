@@ -8,6 +8,7 @@ export function useApi(path, body) {
   const key = JSON.stringify([path, body, attempt]);
 
   useEffect(() => {
+    if (!path) return;
     const controller = new AbortController();
 
     async function load() {
@@ -33,9 +34,9 @@ export function useApi(path, body) {
   }, [path, body, key]);
 
   return {
-    data: state.data,
-    pending: state.key !== key,
-    error: state.key === key && state.error,
+    data: path ? state.data : null,
+    pending: Boolean(path) && state.key !== key,
+    error: Boolean(path) && state.key === key && state.error,
     retry: () => setAttempt(value => value + 1),
   };
 }
