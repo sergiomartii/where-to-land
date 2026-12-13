@@ -103,6 +103,14 @@ def postcode_match(visa: Visa, sector: Sector, code: str, work_date: date):
     }
 
 
+def work_period_status(visa: Visa, sector: Sector, code: str, start: date, end: date):
+    # Rules are constant between the sector's effective dates.
+    transition = TOURISM_START if sector == "hospitality" else START_DATES.get(sector)
+    dates = [start, transition] if transition and start < transition <= end else [start]
+    statuses = {postcode_match(visa, sector, code, day)["status"] for day in dates}
+    return statuses.pop() if len(statuses) == 1 else "partial_period"
+
+
 def map_areas(visa: Visa, sector: Sector, work_date: date):
     groups = groups_for(visa, sector, work_date)
     codes = sorted(code for code, (states, _) in POSTCODES.items() if postal_match(code, states, groups))

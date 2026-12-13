@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, field_validator
 
 from regional_catalog import CHECKED_ON, DESTINATIONS, NSW_RENT, QLD_RENT, VIC_RENT
-from visa import HOME_AFFAIRS, SECTORS, Sector, Visa, postcode_match
+from visa import HOME_AFFAIRS, SECTORS, Sector, Visa, work_period_status
 
 
 Money = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
@@ -52,10 +52,10 @@ def source(label, url):
     return {"label": label, "url": url, "checked_on": CHECKED_ON}
 
 
-def compare_destinations(profile: RegionalProfile):
+def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, date] | None = None):
     priorities = profile.priorities or [profile.priority or "nature"]
     weights = {priority: 0.5**index for index, priority in enumerate(priorities)}
-    work_date = date.today()
+    start, end = work_period or (date.today(),) * 2
     results = []
     for destination in DESTINATIONS:
         index = profile.month - 1
@@ -98,15 +98,18 @@ def compare_destinations(profile: RegionalProfile):
         if "extension" in weights:
             if profile.visa and profile.visa_sector:
                 code = DESTINATION_POSTCODES[destination.name]
-                match = postcode_match(profile.visa, profile.visa_sector, code, work_date)
+                status = work_period_status(profile.visa, profile.visa_sector, code, start, end)
                 sources.append(source(f"Trabajo especificado · {profile.visa}", HOME_AFFAIRS[profile.visa]))
                 label = SECTORS[profile.visa_sector][0]
-                if match["status"] == "match":
+                if status == "match":
                     score += 60 * weights["extension"]
                     influence.append(f"El código de referencia {code} figura para {label.lower()} con la subclase {profile.visa}.")
-                elif match["status"] == "check_address":
+                elif status == "check_address":
                     score += 15 * weights["extension"]
                     influence.append(f"El código {code} se solapa con un área declarada. Comprueba la dirección exacta.")
+                elif status == "partial_period":
+                    score += 15 * weights["extension"]
+                    influence.append(f"Las reglas para el código {code} cambian durante la etapa. Comprueba las fechas del puesto.")
                 else:
                     influence.append(f"El código de referencia {code} queda fuera de las coincidencias para {label.lower()} con la subclase {profile.visa}.")
                 missing.append("Tareas, fechas y código postal del lugar de trabajo de una oferta concreta.")

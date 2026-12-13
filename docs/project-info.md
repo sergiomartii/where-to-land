@@ -6,7 +6,7 @@ Ruta Australia es una app que ayuda a elegir el primer destino al llegar a Austr
 
 ## Para quién
 
-Personas que preparan su primera llegada a Australia o quieren decidir su próximo destino dentro del país. La cobertura de subclases de visado se definirá antes de la fase de extensión.
+Personas que preparan su primera llegada a Australia o quieren decidir su próximo destino dentro del país. La planificación del trabajo para un segundo o tercer visado cubre las subclases 417 y 462.
 
 ## Funciones
 
@@ -18,7 +18,7 @@ Personas que preparan su primera llegada a Australia o quieren decidir su próxi
 - Guardar y comparar ofertas de habitaciones de Flatmates o Facebook por destino, barrio, precio semanal en AUD, fecha y gastos incluidos. Se guardan en el almacenamiento local del navegador.
 - Ordenar varias prioridades y considerar el trabajo para un segundo o tercer visado según la subclase y el sector.
 - Explorar un mapa nacional de trabajo especificado para los visados 417 y 462, con filtros por sector y fecha y búsqueda por código postal.
-- Contrastar los planes de extensión con los requisitos oficiales de los visados cubiertos.
+- Evaluar cada etapa con su intervalo de fechas, el código postal de referencia del destino y el sector seleccionado para la subclase 417 o 462. Mostrar qué debe confirmarse en una oferta y enlazar las reglas oficiales, incluidos los cambios de solicitud de 2027. La ruta no contabiliza las estancias como trabajo realizado.
 
 ## Fuera de alcance
 

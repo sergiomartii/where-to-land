@@ -19,6 +19,35 @@ function NumberField({ label, value, onChange, min = 0, max = 1e9 }) {
   );
 }
 
+function stageDuration(start, end) {
+  const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+  const weeks = Math.floor(days / 7);
+  const extraDays = days % 7;
+  return [
+    weeks && (weeks === 1 ? '1 semana' : `${weeks} semanas`),
+    extraDays && (extraDays === 1 ? '1 día' : `${extraDays} días`),
+  ].filter(Boolean).join(' y ');
+}
+
+const extensionStatus = {
+  match: 'Podría servir para la extensión',
+  check_address: 'Comprueba la dirección del trabajo',
+  partial_period: 'Comprueba qué fechas del trabajo encajan',
+  no_match: 'El código de referencia queda fuera de las reglas para este sector y estas fechas',
+  unknown: 'Falta comprobar el código postal del trabajo',
+};
+
+function StageExtension({ extension }) {
+  return (
+    <div className="notice">
+      <strong>{extensionStatus[extension.status]}</strong>
+      <p>Visado {extension.visa} · {extension.sector} · Código postal de referencia {extension.postcode}.</p>
+      <p>Confirma la dirección exacta del trabajo, las tareas y las fechas reales con la oferta. Los días de estancia no se contabilizan como días trabajados.</p>
+      <a href={extension.source} target="_blank" rel="noreferrer">Trabajo especificado según Home Affairs · {extension.visa}</a>
+    </div>
+  );
+}
+
 function RouteStage({ stage, index, started, canStart, markStarted }) {
   const advice = index === 0 ? 'Empezar en' : stage.moved ? 'Trasladarte a' : 'Quedarte en';
   const stay = stage.stay_min === stage.stay_max ? aud(stage.stay_max) : `${money.format(stage.stay_min)}–${aud(stage.stay_max)}`;
@@ -29,11 +58,12 @@ function RouteStage({ stage, index, started, canStart, markStarted }) {
       {stage.alternative && <p>Alternativa más económica para proteger el colchón.</p>}
       {stage.shorter && <p>Estancia más corta para proteger el colchón.</p>}
       <dl className="itinerary-costs">
-        <div><dt>Estancia y gastos</dt><dd>{stay}</dd></div>
+        <div><dt>Coste de alojamiento y gastos diarios ({stageDuration(stage.starts_on, stage.ends_on)})</dt><dd>{stay}</dd></div>
         <div><dt>Traslado</dt><dd>{aud(stage.transfer)}</dd></div>
-        <div><dt>Saldo estimado</dt><dd>{aud(stage.remaining)}</dd></div>
+        <div><dt>Dinero que te quedaría al terminar la etapa</dt><dd>{aud(stage.remaining)}</dd></div>
       </dl>
       <p className="muted">{stage.cost_basis}</p>
+      {stage.extension && <StageExtension extension={stage.extension} />}
       <details>
         <summary>Por qué esta etapa</summary>
         <ul>{stage.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
@@ -68,6 +98,7 @@ export function ItineraryPlanner({ profile, budgetInput, onBudget, hasCar }) {
   const proposed = request.data?.stages.slice(request.data.started_count) ?? [];
   const isFresh = request.data?.started_count === startedCount && !request.pending && !request.error;
   const stages = [...started, ...(request.data?.started_count === startedCount ? proposed : [])];
+  const wantsExtension = profile.priorities.includes('extension');
   const noBudget = profile.budget === null && startedCount === 0;
 
   return (
@@ -88,7 +119,7 @@ export function ItineraryPlanner({ profile, budgetInput, onBudget, hasCar }) {
         <label className="field">Fecha de fin del visado (opcional)
           <input type="date" value={visaEnd} onChange={event => setVisaEnd(event.target.value)} />
         </label>
-        <NumberField label="Estimación por traslado, por persona (AUD)" value={transfer} onChange={setTransfer} max={100000} />
+        <NumberField label="Coste de transporte entre destinos por persona (AUD)" value={transfer} onChange={setTransfer} max={100000} />
         {startedCount > 0 && (
           <NumberField label="Saldo para las etapas pendientes (AUD)" value={available} onChange={setAvailable} />
         )}
@@ -98,6 +129,13 @@ export function ItineraryPlanner({ profile, budgetInput, onBudget, hasCar }) {
           : 'La fecha de llegada es provisional. El plan comienza el día 1 del mes elegido.'}
         {' '}El coste del traslado es una cantidad de planificación editable. Introduce el colchón y tus cotizaciones en «Presupuesto y otros datos opcionales».
       </p>
+      {wantsExtension && (
+        <p className="muted">
+          {(!profile.visa || !profile.visa_sector) && 'Elige arriba la subclase del visado y el sector para evaluar las etapas. '}
+          Consulta <a href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-whm-visa-application-rules-subclasses-417-462"
+            target="_blank" rel="noreferrer">los cambios de Home Affairs para solicitudes desde el 1 de marzo de 2027</a>.
+        </p>
+      )}
       {noBudget && <p>Introduce tu presupuesto para obtener una ruta.</p>}
       <ApiStatus request={request} action="calcular la ruta" previous={stages.length > 0} />
       {stages.length > 0 && (

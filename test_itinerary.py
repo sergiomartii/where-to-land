@@ -4,6 +4,7 @@ from datetime import date
 from httpx import ASGITransport, AsyncClient
 
 from app import app
+from regional import DESTINATION_POSTCODES
 
 
 class ItineraryTest(unittest.IsolatedAsyncioTestCase):
@@ -64,3 +65,25 @@ class ItineraryTest(unittest.IsolatedAsyncioTestCase):
         unavailable = await self.plan({"budget": 500})
         self.assertEqual(unavailable["stages"], [])
         self.assertEqual(unavailable["remaining"], 500)
+
+    async def test_extension_checks_sector_subclass_and_dates_of_each_stage(self):
+        quotes = {city: 20000 for city in DESTINATION_POSTCODES}
+        quotes["Byron Bay"] = 600
+        profile = {"priorities": ["extension"], "visa_sector": "fishing", "quotes": quotes}
+        first = await self.plan({**profile, "visa": "417"}, weeks=4)
+        later = await self.plan({**profile, "visa": "462"}, weeks=8, started=first["stages"])
+        self.assertEqual(later["stages"][0], first["stages"][0])
+        self.assertEqual(later["stages"][0]["extension"]["status"], "match")
+        self.assertEqual(later["stages"][1]["extension"]["status"], "no_match")
+        self.assertEqual(later["stages"][1]["extension"]["postcode"], "2481")
+        self.assertIn("specified-subclass-462-work", later["stages"][1]["extension"]["source"])
+
+        quotes["Cairns"], quotes["Byron Bay"] = 600, 20000
+        historic = await self.plan(
+            {**profile, "visa": "417", "visa_sector": "hospitality", "month": 6},
+            year=2021, weeks=8,
+        )
+        self.assertEqual(
+            [stage["extension"]["status"] for stage in historic["stages"]],
+            ["partial_period", "match"],
+        )

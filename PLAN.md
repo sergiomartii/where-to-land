@@ -53,6 +53,6 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 ## Fase 5 · Planificar una extensión
 
-- [ ] Cruzar las fechas, zonas y tipos de trabajo previstos con los requisitos oficiales de los visados que se acuerde cubrir.
+- [x] Cruzar las fechas, el código postal de referencia y el sector de cada etapa con las reglas de las subclases 417 y 462.
 
-**Comprobación:** Si un cambio de zona o de empleo deja un requisito por confirmar, la app lo identifica y enlaza la fuente oficial correspondiente.
+**Comprobación:** Si un cambio de zona o de empleo deja un requisito por confirmar, la app lo identifica y enlaza la fuente oficial correspondiente. Las pruebas verifican el cambio de subclase en un mismo destino, una etapa que cruza una fecha de entrada en vigor y la conservación de una etapa iniciada.

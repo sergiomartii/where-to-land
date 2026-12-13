@@ -6,8 +6,9 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, model_validator
 
-from regional import Money, RegionalProfile, compare_destinations
+from regional import DESTINATION_POSTCODES, Money, RegionalProfile, compare_destinations
 from regional_catalog import DESTINATIONS
+from visa import HOME_AFFAIRS, SECTORS, Sector, Visa, work_period_status
 from weekly_budget import weekly_catalog
 
 
@@ -29,6 +30,8 @@ class Stage(BaseModel):
     moved: bool
     alternative: bool = False
     shorter: bool = False
+    extension_visa: Visa | None = None
+    extension_sector: Sector | None = None
 
     @model_validator(mode="after")
     def check_stage(self):
@@ -52,6 +55,21 @@ class ItineraryRequest(BaseModel):
         if any(current.starts_on != previous.ends_on + DAY for previous, current in zip(self.started, self.started[1:])):
             raise ValueError("Las etapas iniciadas deben ser consecutivas.")
         return self
+
+
+def describe_stage(stage: Stage):
+    result = stage.model_dump()
+    visa, sector = stage.extension_visa, stage.extension_sector
+    if visa and sector:
+        postcode = DESTINATION_POSTCODES[stage.city]
+        result["extension"] = {
+            "status": work_period_status(visa, sector, postcode, stage.starts_on, stage.ends_on),
+            "visa": visa,
+            "sector": SECTORS[sector][0],
+            "postcode": postcode,
+            "source": HOME_AFFAIRS[visa],
+        }
+    return result
 
 
 def stage_costs(profile: RegionalProfile, city: str, days: int, weekly):
@@ -79,7 +97,7 @@ def rank_options(request, start, days, previous_city, balance, weekly):
         "month": start.month,
         "budget": balance,
         "quotes": {city: item[1] + item[4] for city, item in costs.items()},
-    }))["destinations"]
+    }), work_period=(start, start + timedelta(days=days - 1)))["destinations"]
 
     # Explicit eligibility of budget comes from this stage, including its transfer.
     reserve = profile.reserve
@@ -104,11 +122,12 @@ def build_itinerary(request: ItineraryRequest):
     balance = request.available_budget if stages and request.available_budget is not None else (
         stages[-1].remaining if stages else profile.budget
     )
+    extension = "extension" in (profile.priorities or [profile.priority])
     weekly = {item["city"]: item for item in weekly_catalog(request.has_car)}
     stop = None
 
     if balance is None:
-        return {"stages": stages, "started_count": fixed_count, "planned_until": end, "remaining": None, "stop": None}
+        return {"stages": [describe_stage(stage) for stage in stages], "started_count": fixed_count, "planned_until": end, "remaining": None, "stop": None}
     if start > end and not stages:
         stop = {"date": start, "reason": "La fecha de fin del visado es anterior al inicio del plan."}
     elif start - DAY > end and stages:
@@ -122,7 +141,7 @@ def build_itinerary(request: ItineraryRequest):
             (
                 item["name"] for item in compare_destinations(profile.model_copy(update={
                     "month": start.month, "budget": None, "quotes": {},
-                }))["destinations"]
+                }), work_period=(start, start + timedelta(days=days - 1)))["destinations"]
                 if item["name"] in costs
             ),
             None,
@@ -154,6 +173,8 @@ def build_itinerary(request: ItineraryRequest):
             reasons=[reason for reason in chosen["influence"] if not reason.startswith("Saldo estimado")],
             moved=moved, alternative=preferred_unaffordable and preferred != chosen['name'],
             shorter=shorter_stay,
+            extension_visa=profile.visa if extension else None,
+            extension_sector=profile.visa_sector if extension else None,
         ))
         previous_city = chosen["name"]
         start = stage_end + DAY
@@ -161,4 +182,4 @@ def build_itinerary(request: ItineraryRequest):
             stop = {"date": start, "reason": "El presupuesto permite una estancia más corta. Revisa el alojamiento, los costes o los ingresos antes de seguir."}
             break
 
-    return {"stages": stages, "started_count": fixed_count, "planned_until": end, "remaining": balance, "stop": stop}
+    return {"stages": [describe_stage(stage) for stage in stages], "started_count": fixed_count, "planned_until": end, "remaining": balance, "stop": stop}
