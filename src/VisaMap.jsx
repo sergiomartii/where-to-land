@@ -14,7 +14,7 @@ const POSTCODE_STATUS = {
   unknown: 'Código sin datos de referencia en esta capa. Compruébalo en la fuente oficial.',
 };
 
-function PostcodeDetails({ code, filters, city, hasCar }) {
+function PostcodeDetails({ code, filters, city }) {
   const request = useApi(`/api/visa/postcode?${filters}&postcode=${code}`);
   const result = request.data?.postcode === code && !request.pending && !request.error ? request.data : null;
   return (
@@ -29,12 +29,12 @@ function PostcodeDetails({ code, filters, city, hasCar }) {
           {!result.has_boundary && <p>El ABS carece de un polígono postal para este código.</p>}
         </>
       )}
-      {city && <WeeklyEstimate city={city} hasCar={hasCar} id="estimacion-semanal-mapa" />}
+      {city && <WeeklyEstimate city={city} id="estimacion-semanal-mapa" />}
     </div>
   );
 }
 
-export function VisaMap({ hasCar }) {
+export function VisaMap() {
   const [visa, setVisa] = useState('417');
   const [sector, setSector] = useState('agriculture');
   const [workDate, setWorkDate] = useState('');
@@ -112,7 +112,7 @@ export function VisaMap({ hasCar }) {
           />
         </>
       )}
-      {selected && <PostcodeDetails code={selected} filters={filters} city={selectedCity} hasCar={hasCar} />}
+      {selected && <PostcodeDetails code={selected} filters={filters} city={selectedCity} />}
       {selection?.type === 'council' && current?.councils[selection.value] && (
         <div className="zone postcode-detail">
           <h3>{current.councils[selection.value]}</h3>

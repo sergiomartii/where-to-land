@@ -17,12 +17,31 @@ class DormReference:
     per_night: float
     source: str
     note: str | None = None
+    checked_on: str = CHECKED_ON
+
+
+def converted_dorm(hostel: str, euros: float, city_slug: str):
+    return DormReference(
+        hostel, round(euros / 0.6097, 2), f"{HOSTELWORLD}/{city_slug}/",
+        f"Tarifa «desde» de {euros:.2f} EUR, convertida al tipo del RBA del 1 de diciembre de 2026.",
+        "2026-12-13",
+    )
 
 
 DORMS = {
-    "Sídney": (
+    "Sydney CBD": (
         DormReference("Mad Monkey Downtown", 40, f"{HOSTELWORLD}/sydney/?currency=AUD"),
         DormReference("Wake Up! Sydney Central", 64, f"{HOSTELWORLD}/sydney/?currency=AUD"),
+    ),
+    "Bondi Beach (Sídney)": (
+        DormReference("Little Drifter Bondi Beach", 85, f"{HOSTELWORLD}/sydney/?currency=AUD",
+                      checked_on="2026-12-13"),
+    ),
+    "Manly Beach (Sídney)": (
+        DormReference("Manly Bunkhouse", 62.04, f"{HOSTELWORLD}/sydney/?currency=AUD",
+                      checked_on="2026-12-13"),
+        DormReference("Stoke Beach House", 74, f"{HOSTELWORLD}/sydney/?currency=AUD",
+                      checked_on="2026-12-13"),
     ),
     "Melbourne": (
         DormReference("Flinders Backpackers", 31.88, f"{HOSTELWORLD}/melbourne/?currency=AUD"),
@@ -62,6 +81,22 @@ DORMS = {
         DormReference("Wake Up! Byron Bay", 46, f"{HOSTELWORLD}/byron-bay/?currency=AUD"),
         DormReference("The Surf House", 68, f"{HOSTELWORLD}/byron-bay/?currency=AUD"),
     ),
+    "Gold Coast": (
+        converted_dorm("BUNK Surfers Paradise", 31.56, "gold-coast"),
+        converted_dorm("Surf Inn Boutique Backpackers", 34.60, "gold-coast"),
+    ),
+    "Townsville": (
+        converted_dorm("Civic Guest House Backpackers Hostel", 23.35, "townsville"),
+        converted_dorm("Seaside Lodge", 22.12, "townsville"),
+    ),
+    "Coffs Harbour": (
+        converted_dorm("Aussitel Backpackers", 15.56, "coffs-harbour"),
+        converted_dorm("Hoey Moey Backpackers", 27.14, "coffs-harbour"),
+    ),
+    "Port Macquarie": (
+        converted_dorm("Ozzie Pozzie Backpackers", 30.00, "port-macquarie"),
+        converted_dorm("Beachside Backpackers", 30.62, "port-macquarie"),
+    ),
 }
 
 ALTERNATIVES = {
@@ -88,7 +123,7 @@ def estimate_week(city: str, has_car: bool = False):
         "city": city,
         "nights": NIGHTS,
         "currency": "AUD",
-        "checked_on": CHECKED_ON,
+        "checked_on": max((item.checked_on for item in references), default=CHECKED_ON),
         "references": references,
         "hostel": hostel,
         "food": FOOD,

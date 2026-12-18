@@ -23,11 +23,12 @@ class RegionalTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({row["state"] for row in catalog}, {"Queensland", "New South Wales", "Victoria"})
         self.assertEqual(
             {row["name"] for row in catalog},
-            {"Cairns", "Port Douglas", "Airlie Beach", "Noosa", "Byron Bay", "Orange", "Sídney", "Melbourne", "Brisbane"},
+            {"Cairns", "Port Douglas", "Airlie Beach", "Noosa", "Byron Bay", "Orange", "Sydney CBD", "Bondi Beach (Sídney)", "Manly Beach (Sídney)", "Melbourne", "Brisbane",
+             "Gold Coast", "Townsville", "Coffs Harbour", "Port Macquarie"},
         )
         for month in range(1, 13):
             result = await self.compare(month=month, priority="nature")
-            self.assertEqual(len(result["destinations"]), 9)
+            self.assertEqual(len(result["destinations"]), len(catalog))
             self.assertTrue(all(row["budget_margin"] is None for row in result["destinations"]))
             for row in result["destinations"]:
                 self.assertTrue(row["missing"])
@@ -67,6 +68,20 @@ class RegionalTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any("contacto local" in text for text in first["influence"]))
         self.assertFalse(any("Comprueba con antelación" in text for text in first["influence"]))
         self.assertEqual(len(result["guidance"]), 3)
+
+    async def test_ratings_follow_selected_priorities_and_keep_climate_separate(self):
+        profile = {"priorities": ["social", "savings", "work"], "sector": "hospitality",
+                   "budget": 2000, "quotes": {"Cairns": 1600}}
+        july = await self.compare(month=7, **profile)
+        january = await self.compare(month=1, **profile)
+        cairns = next(row for row in july["destinations"] if row["name"] == "Cairns")
+        summer = next(row for row in january["destinations"] if row["name"] == "Cairns")
+        self.assertEqual(cairns["ratings"], [
+            {"priority": "social", "stars": 0}, {"priority": "savings", "stars": 1},
+            {"priority": "work", "stars": 5},
+        ])
+        self.assertGreater(cairns["climate_rating"], summer["climate_rating"])
+        self.assertIsNone(next(row for row in july["destinations"] if row["name"] == "Noosa")["ratings"][1]["stars"])
 
     async def test_invalid_month_or_quote_is_rejected(self):
         for profile in ({"month": 0}, {"quotes": {"Cairns": -100}}):

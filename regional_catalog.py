@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 CHECKED_ON = "2026-12-10"
@@ -24,6 +24,18 @@ class Destination:
     harvest_months: tuple[int, ...] = ()
     harvest_source: str = ""
     harvest_window: str = ""
+
+
+SYDNEY_CBD = Destination(
+        "Sydney CBD", "New South Wales", "Sydney Observatory Hill (serie hasta 2020)", "066062",
+        (26.0, 25.8, 24.8, 22.5, 19.5, 17.0, 16.4, 17.9, 20.1, 22.2, 23.7, 25.3),
+        (101.2, 119.3, 131.6, 126.5, 117.4, 133.1, 96.3, 80.2, 68.1, 76.7, 83.8, 77.1),
+        "Centro de Sídney, con acceso a trenes y tranvías, oficinas y oferta cultural.",
+        ("city", "social"),
+        "https://www.australia.com/en/places/sydney-and-surrounds/guide-to-sydney.html",
+        tourism_months=(11, 12, 1, 2),
+        housing_peak_months=(11, 12, 1, 2),
+    )
 
 
 DESTINATIONS = (
@@ -91,15 +103,18 @@ DESTINATIONS = (
         harvest_source="https://www.dpi.nsw.gov.au/__data/assets/pdf_file/0007/1185154/Orchard-plant-protection-guide-2024.pdf#page=18",
         harvest_window="cosecha de cerezas de Orange, de noviembre a enero",
     ),
-    Destination(
-        "Sídney", "New South Wales", "Sydney Observatory Hill (serie hasta 2020)", "066062",
-        (26.0, 25.8, 24.8, 22.5, 19.5, 17.0, 16.4, 17.9, 20.1, 22.2, 23.7, 25.3),
-        (101.2, 119.3, 131.6, 126.5, 117.4, 133.1, 96.3, 80.2, 68.1, 76.7, 83.8, 77.1),
-        "Capital de New South Wales, con barrios junto al puerto, playas y una amplia oferta cultural.",
-        ("city", "social"),
-        "https://www.australia.com/en/places/sydney-and-surrounds/guide-to-sydney.html",
-        tourism_months=(11, 12, 1, 2),
-        housing_peak_months=(11, 12, 1, 2),
+    SYDNEY_CBD,
+    replace(
+        SYDNEY_CBD, name="Bondi Beach (Sídney)",
+        profile="Barrio costero con surf, cafés y el sendero de Bondi a Coogee.",
+        interests=("social", "nature"),
+        tourism_source="https://www.sydney.com/destinations/sydney/sydney-east/bondi",
+    ),
+    replace(
+        SYDNEY_CBD, name="Manly Beach (Sídney)",
+        profile="Barrio de playa con surf y conexiones en ferry hacia Circular Quay.",
+        interests=("nature",),
+        tourism_source="https://www.sydney.com/destinations/sydney/sydney-north/manly",
     ),
     Destination(
         "Melbourne", "Victoria", "Melbourne Olympic Park", "086338",
@@ -120,5 +135,44 @@ DESTINATIONS = (
         "https://www.australia.com/en-us/places/brisbane-and-surrounds/guide-to-brisbane.html",
         tourism_months=(11, 12, 1, 2),
         housing_peak_months=(11, 12, 1, 2),
+    ),
+    Destination(
+        "Gold Coast", "Queensland", "Gold Coast Seaway", "040764",
+        (28.9, 28.7, 28.0, 26.1, 23.6, 21.5, 21.2, 22.2, 24.0, 25.5, 26.8, 28.0),
+        (139.7, 183.2, 167.3, 118.5, 112.7, 99.2, 52.1, 53.8, 41.9, 91.6, 113.1, 137.5),
+        "Playas de surf, tranvía costero y hostales en Surfers Paradise.",
+        ("city", "social"),
+        "https://www.queensland.com/au/en/places-to-see/destinations/gold-coast",
+        tourism_months=(12, 1, 2),
+        housing_peak_months=(12, 1, 2),
+    ),
+    Destination(
+        "Townsville", "Queensland", "Townsville Aero", "032040",
+        (31.5, 31.2, 30.8, 29.7, 27.7, 25.7, 25.2, 26.2, 27.9, 29.6, 30.9, 31.6),
+        (274.4, 312.9, 197.9, 66.7, 33.7, 20.1, 15.5, 15.7, 9.9, 23.9, 60.5, 130.3),
+        "Ciudad tropical con paseo marítimo y ferry a Magnetic Island.",
+        ("city", "nature"),
+        "https://www.queensland.com/au/en/places-to-see/destinations/townsville",
+        tourism_months=(6, 7, 8),
+        housing_peak_months=(6, 7, 8),
+    ),
+    Destination(
+        "Coffs Harbour", "New South Wales", "Coffs Harbour Airport", "059151",
+        (28.1, 27.8, 26.9, 24.9, 22.3, 20.2, 20.0, 21.1, 23.3, 24.7, 26.1, 27.3),
+        (150.8, 238.6, 305.4, 148.6, 148.5, 108.4, 60.4, 75.8, 75.4, 150.6, 107.3, 160.1),
+        "Parada costera entre Sídney y Brisbane con playas, surf y hostales.",
+        ("nature",),
+        "https://www.visitnsw.com/destinations/north-coast/coffs-harbour-area/coffs-harbour",
+        harvest_months=(7, 8, 9, 10),
+        harvest_source="https://www.aph.gov.au/DocumentStore.ashx?id=22539ca4-1ec7-49ee-93d7-7deb9b67ec22#page=16",
+        harvest_window="ventana histórica de mayor actividad de arándanos, de julio a octubre en la región de Coffs Harbour",
+    ),
+    Destination(
+        "Port Macquarie", "New South Wales", "Port Macquarie Airport (serie hasta 2022)", "060139",
+        (27.9, 27.6, 26.5, 24.4, 21.7, 19.4, 19.0, 20.4, 22.8, 24.1, 25.4, 26.9),
+        (147.8, 175.1, 197.0, 131.0, 103.1, 135.4, 61.9, 58.8, 57.2, 76.6, 142.9, 121.6),
+        "Localidad de playa con senderos costeros, surf y hostales cerca del centro.",
+        ("nature",),
+        "https://www.visitnsw.com/destinations/north-coast/port-macquarie-area/port-macquarie",
     ),
 )

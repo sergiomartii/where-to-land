@@ -1,0 +1,30 @@
+const { test, expect } = require('@playwright/test');
+
+test('compara finalistas en móvil y lleva el destino elegido a Haz números', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/#destinos');
+  const comparison = page.getByRole('region', { name: 'Compara destinos y ciudades' });
+  const cards = comparison.getByRole('group', { name: 'Destinos ordenados' }).getByRole('article');
+  await expect(cards).toHaveCount(5);
+  const updatedRanking = page.waitForResponse(response => response.url().endsWith('/api/regional/compare') && response.ok());
+  await comparison.getByLabel('Mes de llegada').selectOption('7');
+  await updatedRanking;
+  await expect(cards.first().getByText('Por qué encaja.')).toBeVisible();
+  await expect(cards.first().getByText('Qué comprobar.')).toBeVisible();
+  await cards.nth(0).getByRole('checkbox').check();
+  await cards.nth(1).getByRole('checkbox').check();
+  const finalists = comparison.getByRole('region', { name: 'Compara tus dos finalistas' });
+  await expect(finalists.getByRole('article')).toHaveCount(2);
+  await expect(finalists.getByText('Clima histórico del mes')).toHaveCount(2);
+  await expect(finalists.getByText('Gasto semanal estimado · por persona')).toHaveCount(2);
+  await expect(cards.nth(2).getByRole('checkbox')).toBeDisabled();
+  const budgetLink = cards.nth(1).getByRole('link', { name: /Calcular mi presupuesto aquí/ });
+  const destination = (await budgetLink.getAttribute('aria-label')).split(' · ')[1];
+  await budgetLink.click();
+  const budget = page.getByRole('region', { name: 'Presupuesto y movilidad por zona' });
+  await expect(budget.getByLabel('Ciudad para comparar')).toHaveValue(destination);
+  await expect(budget.getByText('Cuánto necesitas para instalarte', { exact: true }).first()).toBeVisible();
+  await expect(budget.getByText('Gasto semanal', { exact: true }).first()).toBeVisible();
+  await page.goBack();
+  await expect(comparison.getByLabel('Mes de llegada')).toHaveValue('7');
+});

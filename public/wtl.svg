@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>WTL</title>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="8" fill="#f27b48" stroke="#172e28" stroke-width="3"/>
+  <path d="M37 18h13v13m0-13L39 29" fill="none" stroke="#172e28" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M10 35l3.5 14 4-10 4 10L25 35m3 0h13m-6.5 0v14M45 35v14h9" fill="none" stroke="#172e28" stroke-width="4" stroke-linecap="square" stroke-linejoin="round"/>
+</svg>

@@ -44,14 +44,16 @@ El agente trabaja una fase cada vez, ejecuta las pruebas y marca las casillas al
 
 **Comprobación:** Playwright verifica que el mapa cambia al seleccionar otro visado, sector o fecha y que reordenar prioridades modifica las sugerencias. Las pruebas de Python comprueban sectores, códigos postales y fechas de las áreas declaradas.
 
-## Fase 4 · Ruta por etapas y alternativa
+La interfaz actual se centra en la próxima llegada o mudanza. La ruta a largo plazo se retiró de la interfaz. El comparador y el mapa mantienen las comprobaciones de trabajo especificado.
+
+## Fase 4 · Ruta por etapas y alternativa (histórico)
 
 - [x] Proponer destinos, fechas y costes de estancia y traslado durante la vigencia del visado.
 - [x] Recalcular las etapas pendientes cuando cambien los objetivos, las fechas o el dinero disponible. Incluir una alternativa si la persona sigue sin trabajo al llegar a su límite de gasto.
 
 **Comprobación:** Si la persona sigue sin ingresos y el próximo traslado consumiría el colchón, la app propone una etapa más económica cuando exista y conserva la etapa ya iniciada. Las pruebas de API y navegador verifican el cambio de Cairns a Orange al actualizar el sector y el saldo. La API también verifica que la ruta termina en la fecha de vencimiento indicada o al alcanzar el límite de gasto.
 
-## Fase 5 · Planificar una extensión
+## Fase 5 · Planificar una extensión por etapas (histórico)
 
 - [x] Cruzar las fechas, el código postal de referencia y el sector de cada etapa con las reglas de las subclases 417 y 462.
 

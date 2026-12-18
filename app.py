@@ -1,9 +1,11 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import FastAPI, Query
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException, Query
+from openai import OpenAIError, RateLimitError
+from pydantic import BaseModel, Field, ValidationError
 
+from ai_destination import AIUnavailable, DestinationRecommendation, InvalidRecommendation, recommend_with_ai
 from budget import calculate_budget
 from itinerary import ItineraryRequest, build_itinerary
 from regional import DESTINATION_POSTCODES, RegionalProfile, compare_destinations
@@ -11,19 +13,22 @@ from regional_catalog import DESTINATIONS, NSW_RENT, QLD_RENT
 from recommendation import MONTHS, SOURCE_URL, recommend_destination
 from visa import Sector, Visa, map_areas, postcode_match, sector_options
 from weekly_budget import weekly_catalog
-from zone_catalog import SOURCES, ZONES
+from zone_catalog import ROOM_REFERENCES, SOURCES, ZONES
 
 
-app = FastAPI(title="Ruta Australia")
+app = FastAPI(title="Where to Land")
 Amount = Annotated[int, Field(strict=True, ge=0, le=1_000_000_000)]
 
 
+Cost = Annotated[float, Field(strict=True, ge=0, le=1_000_000_000)]
+
+
 class Costs(BaseModel):
-    temporary_stay: Amount
-    bond: Amount
-    weekly_rent: Amount
-    weekly_transport: Amount
-    weekly_basics: Amount
+    temporary_stay: Cost
+    bond: Cost
+    weekly_rent: Cost
+    weekly_transport: Cost
+    weekly_basics: Cost
 
 
 class Comparison(BaseModel):
@@ -45,6 +50,7 @@ def zones():
             "city": city,
             "rent_source": SOURCES[city][0],
             "transit_source": SOURCES[city][1],
+            "room_reference": ROOM_REFERENCES.get(city),
             "zones": [
                 {"name": name, "costs": Costs(**dict(zip(Costs.model_fields, values, strict=True)))}
                 for name, values in city_zones.items()
@@ -54,7 +60,7 @@ def zones():
     ]
     state_sources = {
         "Queensland": (QLD_RENT, SOURCES["Brisbane"][1]),
-        "New South Wales": (NSW_RENT, SOURCES["Sídney"][1]),
+        "New South Wales": (NSW_RENT, SOURCES["Sydney CBD"][1]),
     }
     for destination in DESTINATIONS:
         if destination.name not in ZONES:
@@ -102,6 +108,18 @@ def regional_destinations():
 @app.post("/api/regional/compare")
 def regional_comparison(profile: RegionalProfile):
     return compare_destinations(profile)
+
+
+@app.post("/api/regional/recommendation", response_model=DestinationRecommendation)
+def regional_ai_recommendation(profile: RegionalProfile):
+    try:
+        return recommend_with_ai(profile)
+    except AIUnavailable:
+        raise HTTPException(503, "La recomendación con IA aún no está configurada.") from None
+    except RateLimitError:
+        raise HTTPException(429, "La IA ha alcanzado su límite de uso. Inténtalo más tarde.") from None
+    except (OpenAIError, InvalidRecommendation, ValidationError, OSError):
+        raise HTTPException(502, "No se pudo obtener una recomendación válida de la IA.") from None
 
 
 @app.get("/api/visa/sectors")

@@ -32,41 +32,16 @@ main, section[id] { scroll-margin-top: 5.5rem; }
 .site-header-inner { display: flex; min-height: 4.1rem; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
 .site-brand, .site-header nav a { color: var(--ink); text-decoration: none; }
 .site-brand { display: inline-flex; gap: .6rem; align-items: center; font-weight: 780; white-space: nowrap; }
-.brand-mark {
-  width: 1.15rem; height: 1.15rem; border-radius: 50%;
-  background: linear-gradient(160deg, #df794e 0 42%, #f5f2ea 44% 49%, #28766f 51%);
-}
 .site-header nav { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .45rem; }
 .site-header nav a { padding: .35rem .65rem; border-radius: .45rem; font-size: .9rem; font-weight: 650; }
 .site-header nav a:hover { background: #e6dabd; }
 
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(1.7rem, 6vw, 5rem);
-  min-height: clamp(23rem, 43vw, 33rem);
-  display: grid;
-  align-content: end;
-  margin-bottom: 1.4rem;
-  color: #f9f4e8;
-  background:
-    linear-gradient(90deg, #0d252bf5 4%, #0d252bbb 40%, #0d252b24 85%),
-    linear-gradient(0deg, #0b212bc2, transparent 75%),
-    #174849 url('/australia-coast.webp') center 55% / cover no-repeat;
-  border-radius: 1.2rem;
-}
-.hero h1, .panel h2 { font-family: Georgia, ui-serif, serif; font-weight: 650; }
-.hero h1 { margin: 0; font-size: clamp(3rem, 9.5vw, 7.1rem); line-height: .98; letter-spacing: -.055em; }
-.hero p { max-width: 39rem; margin-block: 1.1rem 1.45rem; color: #e5eee7; font-size: clamp(1rem, 2vw, 1.2rem); }
 .hero-link {
   display: inline-flex; align-items: center; gap: .7rem;
-  padding: .65rem .95rem; border-radius: .5rem;
-  color: #173c3d; background: #f2d6ae; text-decoration: none; font-weight: 750;
+  padding: .65rem .95rem; text-decoration: none; font-weight: 750;
 }
-.hero-link:hover { background: #ffe5be; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; }
-.hero-secondary { color: #fff7e7; font-weight: 680; }
+.hero-secondary { font-weight: 680; }
 
 h2, h3 { line-height: 1.2; }
 h3 { font-size: 1.15rem; letter-spacing: -.02em; }
@@ -100,7 +75,7 @@ input[type=radio] { accent-color: var(--teal); }
 fieldset { margin: 1rem 0; padding: 0; border: 0; }
 legend { font-weight: 740; }
 .choices, .source-links { display: flex; flex-wrap: wrap; gap: .5rem .85rem; }
-.choices label { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: .45rem; background: #edf2eb; cursor: pointer; }
+.choices label { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: .45rem; background: var(--section-soft); cursor: pointer; }
 .zone { border: 1px solid var(--line); background: #faf6ea; border-radius: .75rem; padding: 1rem; min-width: 0; }
 .zone ul { padding-inline-start: 1.15rem; }
 summary { cursor: pointer; color: var(--teal); font-weight: 650; }
@@ -114,7 +89,7 @@ button {
 }
 button:hover:not(:disabled) { background: var(--teal-dark); }
 button:disabled { opacity: .48; cursor: default; }
-:focus-visible { outline: 2px solid #137e70; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 .hero :focus-visible { outline-color: #f2d6ae; }
 
 .profile-details { margin-block: 1rem; }
@@ -182,7 +157,6 @@ button:disabled { opacity: .48; cursor: default; }
   .site-header nav { gap: .15rem; }
   .site-header nav a { padding-inline: .4rem; font-size: .84rem; }
   main, section[id] { scroll-margin-top: 7rem; }
-  .hero { background-position: 63% center; }
   .priority-order li .choices { display: flex; margin: .25rem 0 0; }
 }
 .map-place { cursor: pointer; }

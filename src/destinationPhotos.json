@@ -1,0 +1,107 @@
+{
+  "Cairns": {
+    "src": "/destinations/cairns.jpg",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cairns_(Queensland)_(cropped).jpg"
+  },
+  "Port Douglas": {
+    "src": "/destinations/port-douglas.jpg",
+    "author": "Malcolmj",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Port_douglas_qld_australia.jpg"
+  },
+  "Airlie Beach": {
+    "src": "/destinations/airlie-beach.jpg",
+    "author": "Richard N Horne",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Airlie_Beach_is_a_departure_point_for_the_Great_Barrier_Reef.jpg"
+  },
+  "Noosa": {
+    "src": "/destinations/noosa-heads.jpg",
+    "author": "StormcrowMithrandir",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Noosa_Main_Beach_from_boardwalk.jpg"
+  },
+  "Byron Bay": {
+    "src": "/destinations/byron-bay.jpg",
+    "author": "Kpravin2",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Byron_Bay_Lighthouse,_Beach_and_Hinterland_in_the_Northern_Rivers,_NSW,_Australia.jpg"
+  },
+  "Orange": {
+    "src": "/destinations/orange.jpg",
+    "author": "Tatters ✾",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Street_in_Orange,_NSW_(49829373841).jpg"
+  },
+  "Sydney CBD": {
+    "src": "/destinations/sydney-central-business-district.jpg",
+    "author": "Arran Bee",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_CBD_aerial.jpg"
+  },
+  "Bondi Beach (Sídney)": {
+    "src": "/destinations/bondi-beach.jpg",
+    "author": "Nick Ang",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bondi_from_above.jpg"
+  },
+  "Manly Beach (Sídney)": {
+    "src": "/destinations/manly-beach.jpg",
+    "author": "Hardlinerr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Summer_days_at_Manly_Beach.jpg"
+  },
+  "Melbourne": {
+    "src": "/destinations/melbourne.jpg",
+    "author": "Melbpal",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Melbourne_skyline_sor.jpg"
+  },
+  "Brisbane": {
+    "src": "/destinations/brisbane.jpg",
+    "author": "Chris Olszewski",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brisbane_CBD_seen_from_Kangaroo_Point,_2024,_01_(2).jpg"
+  },
+  "Gold Coast": {
+    "src": "/destinations/gold-coast.jpg",
+    "author": "Jordan Gellie jordan_gellie",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Gold_Coast_skyline_(Unsplash).jpg"
+  },
+  "Townsville": {
+    "src": "/destinations/townsville.jpg",
+    "author": "Rabin Tuladhar",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ross_River_flowing_through_Townsville_CBD.jpg"
+  },
+  "Coffs Harbour": {
+    "src": "/destinations/coffs-harbour.jpg",
+    "author": "Paul Lakin",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Coffs_Harbour_IMG_4379_-_panoramio.jpg"
+  },
+  "Port Macquarie": {
+    "src": "/destinations/port-macquarie.jpg",
+    "author": "Inas",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Light_House_Beach,_Port_Macquarie,_NSW.jpg"
+  }
+}

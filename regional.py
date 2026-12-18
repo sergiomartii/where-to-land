@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, field_validator
 
 from regional_catalog import CHECKED_ON, DESTINATIONS, NSW_RENT, QLD_RENT, VIC_RENT
+from zone_catalog import ZONES
 from visa import HOME_AFFAIRS, SECTORS, Sector, Visa, work_period_status
 
 
@@ -20,7 +21,9 @@ Priority = Literal["savings", "work", "social", "city", "nature", "extension"]
 DESTINATION_POSTCODES = {
     "Cairns": "4870", "Port Douglas": "4877", "Airlie Beach": "4802",
     "Noosa": "4567", "Byron Bay": "2481", "Orange": "2800",
-    "Sídney": "2000", "Melbourne": "3000", "Brisbane": "4000",
+    "Sydney CBD": "2000", "Bondi Beach (Sídney)": "2026", "Manly Beach (Sídney)": "2095",
+    "Melbourne": "3000", "Brisbane": "4000",
+    "Gold Coast": "4217", "Townsville": "4810", "Coffs Harbour": "2450", "Port Macquarie": "2444",
 }
 
 
@@ -52,6 +55,10 @@ def source(label, url):
     return {"label": label, "url": url, "checked_on": CHECKED_ON}
 
 
+def stars(value: float) -> int:
+    return round(max(0, min(1, value)) * 5)
+
+
 def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, date] | None = None):
     priorities = profile.priorities or [profile.priority or "nature"]
     weights = {priority: 0.5**index for index, priority in enumerate(priorities)}
@@ -62,7 +69,15 @@ def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, d
         temperature = destination.maximum_c[index]
         rainfall = destination.rainfall_mm[index]
         score = 35 - min(rainfall / 10, 35) - abs(24 - temperature)
+        climate_rating = stars(score / 35)
+        ratings = {
+            priority: 5 if priority in destination.interests else 0
+            for priority in priorities if priority in ("social", "city", "nature")
+        }
+        ratings.update({priority: None for priority in priorities if priority not in ratings})
         influence = [f"Clima histórico de ese mes: {temperature:g} °C de máxima media y {rainfall:g} mm de lluvia."]
+        if destination.name in ("Bondi Beach (Sídney)", "Manly Beach (Sídney)"):
+            influence.append("Referencia de clima para Sídney: estación de Observatory Hill.")
         missing = ["Disponibilidad real de alojamiento y vacantes de empleo."]
         sources = [
             source(f"Bureau of Meteorology · {destination.station}", f"https://www.bom.gov.au/climate/averages/tables/cw_{destination.station_code}.shtml"),
@@ -99,6 +114,7 @@ def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, d
             if profile.visa and profile.visa_sector:
                 code = DESTINATION_POSTCODES[destination.name]
                 status = work_period_status(profile.visa, profile.visa_sector, code, start, end)
+                ratings["extension"] = {"match": 5, "check_address": 2, "partial_period": 2, "no_match": 0}.get(status)
                 sources.append(source(f"Trabajo especificado · {profile.visa}", HOME_AFFAIRS[profile.visa]))
                 label = SECTORS[profile.visa_sector][0]
                 if status == "match":
@@ -120,6 +136,8 @@ def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, d
             if destination.harvest_months:
                 sources.append(source("Calendario regional de cosecha", destination.harvest_source))
                 in_season = profile.month in destination.harvest_months
+                if "work" in weights:
+                    ratings["work"] = 5 if in_season else 1
                 if in_season:
                     score += 25 + 40 * weights.get("work", 0)
                 influence.append(
@@ -130,7 +148,10 @@ def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, d
                 missing.append("Calendario local de cosecha por cultivo.")
         elif profile.sector == "hospitality":
             if destination.tourism_months:
-                if profile.month in destination.tourism_months:
+                in_season = profile.month in destination.tourism_months
+                if "work" in weights:
+                    ratings["work"] = 5 if in_season else 1
+                if in_season:
                     score += 20 + 35 * weights.get("work", 0)
                     influence.append("El mes coincide con una temporada turística documentada. Es una señal indirecta para hostelería y turismo.")
                 else:
@@ -144,7 +165,7 @@ def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, d
             if destination.tourism_months and profile.month in destination.tourism_months:
                 influence.append("El mes coincide con una temporada turística documentada.")
             if "work" in weights:
-                missing.append("Sector preferido. Elige uno para comparar las señales estacionales disponibles.")
+                missing.append("Vacantes por sector en el mes de llegada.")
 
         quote = profile.quotes.get(destination.name)
         margin = None if quote is None or profile.budget is None else profile.budget - profile.reserve - quote
@@ -152,8 +173,11 @@ def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, d
             missing.append("Coste total de instalación y cuatro semanas para tu grupo.")
         elif margin is not None:
             influence.append(f"Saldo estimado para {profile.party_size} persona(s), tras reservar el colchón: {margin} AUD.")
-            if "savings" in weights and margin >= 0:
-                score += 40 * weights["savings"] * margin / max(profile.budget, 1)
+            if "savings" in weights:
+                share = margin / max(profile.budget, 1)
+                ratings["savings"] = stars(share)
+                if margin >= 0:
+                    score += 40 * weights["savings"] * share
 
         # First compare known viable quotes, then unknown quotes, then shortfalls.
         budget_tier = 0 if margin is not None and margin >= 0 else 1 if margin is None else 2
@@ -164,8 +188,12 @@ def compare_destinations(profile: RegionalProfile, *, work_period: tuple[date, d
             "station": destination.station,
             "maximum_c": temperature,
             "rainfall_mm": rainfall,
+            "climate_rating": climate_rating,
+            "ratings": [{"priority": priority, "stars": ratings[priority]} for priority in priorities],
             "housing_peak": peak,
             "budget_margin": margin,
+            "weekly_room_example": ZONES[destination.name][destination.name][2]
+            if destination.name in ZONES and destination.name in ZONES[destination.name] else None,
             "influence": influence,
             "missing": missing,
             "sources": sources,

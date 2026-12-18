@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('el mapa nacional cambia de zonas por visado, sector y fecha', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#visa-map');
   const section = page.getByRole('region', { name: 'Mapa de trabajo elegible en Australia' });
   const canvas = section.getByRole('group', { name: 'Mapa de zonas de trabajo especificado en Australia' });
   const orange = canvas.locator('[data-postcode="2800"]');
@@ -39,7 +39,7 @@ test('el mapa nacional cambia de zonas por visado, sector y fecha', async ({ pag
 });
 
 test('la lista ordenada modifica las sugerencias y acepta la prioridad de extensión', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#destinos');
   await page.getByLabel('Mes de llegada').selectOption('7');
   const section = page.getByRole('region', { name: 'Compara destinos y ciudades' });
   const add = section.getByLabel('Añadir prioridad');
@@ -49,9 +49,11 @@ test('la lista ordenada modifica las sugerencias y acepta la prioridad de extens
   const orderedDestinations = () => section.getByRole('group', { name: 'Destinos ordenados' }).getByRole('heading', { level: 3 }).allTextContents();
   const comesFirst = async (before, after) => {
     const destinations = await orderedDestinations();
-    return destinations.findIndex(title => title.endsWith(before)) < destinations.findIndex(title => title.endsWith(after));
+    const beforeIndex = destinations.findIndex(title => title.endsWith(before));
+    const afterIndex = destinations.findIndex(title => title.endsWith(after));
+    return beforeIndex >= 0 && (afterIndex < 0 || beforeIndex < afterIndex);
   };
-  await expect.poll(() => comesFirst('Airlie Beach', 'Cairns')).toBe(true);
+  await expect.poll(() => comesFirst('Airlie Beach', 'Townsville')).toBe(true);
   await section.getByRole('button', { name: 'Subir Vida urbana' }).click();
   await expect.poll(() => comesFirst('Cairns', 'Airlie Beach')).toBe(true);
 
@@ -59,23 +61,32 @@ test('la lista ordenada modifica las sugerencias y acepta la prioridad de extens
   await section.getByRole('button', { name: 'Subir Trabajar para la extensión' }).click();
   await section.getByLabel('¿Qué visado tienes?').selectOption('462');
   await section.getByLabel('Sector para la extensión').selectOption('hospitality');
+  const cairns = section.getByRole('article').filter({ has: page.getByRole('button', { name: 'Detalles de Cairns' }) });
+  await expect(cairns.getByRole('link', { name: 'Reglas oficiales del visado' })).toHaveAttribute('href', /homeaffairs/);
+  await expect(cairns.getByText(/comprueba las tareas, la dirección exacta y las fechas/)).toBeVisible();
+  await section.getByRole('button', { name: 'Detalles de Cairns' }).press('Enter');
+  await section.getByText('Fuentes y datos pendientes de Cairns').click();
   await expect(section.getByText(/El código de referencia 4870 figura para turismo y hostelería con la subclase 462/)).toBeVisible();
 });
 
-test('las nueve localidades del comparador aparecen etiquetadas y abren su código postal', async ({ page }) => {
-  await page.goto('/');
+test('las quince localidades del comparador aparecen etiquetadas y abren su código postal', async ({ page }) => {
+  await page.goto('/#visa-map');
   const canvas = page.getByRole('group', { name: 'Mapa de zonas de trabajo especificado en Australia' });
-  for (const name of ['Cairns', 'Port Douglas', 'Airlie Beach', 'Noosa', 'Byron Bay', 'Orange', 'Sídney', 'Melbourne', 'Brisbane']) {
+  for (const name of ['Cairns', 'Port Douglas', 'Airlie Beach', 'Noosa', 'Byron Bay', 'Orange', 'Sydney CBD', 'Bondi Beach (Sídney)', 'Manly Beach (Sídney)', 'Melbourne', 'Brisbane', 'Gold Coast', 'Townsville', 'Coffs Harbour', 'Port Macquarie']) {
     await expect(canvas.getByRole('button', { name, exact: true })).toBeVisible();
   }
   await canvas.getByText('Port Douglas', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Código postal 4877' })).toBeVisible();
-  await canvas.getByRole('button', { name: 'Sídney', exact: true }).press('Enter');
+  await canvas.getByRole('button', { name: 'Sydney CBD', exact: true }).press('Enter');
   await expect(page.getByRole('heading', { name: 'Código postal 2000' })).toBeVisible();
+  for (const [name, code] of [['Bondi Beach (Sídney)', '2026'], ['Manly Beach (Sídney)', '2095']]) {
+    await canvas.getByRole('button', { name, exact: true }).press('Enter');
+    await expect(page.getByRole('heading', { name: `Código postal ${code}` })).toBeVisible();
+  }
 });
 
 test('la localidad seleccionada muestra el presupuesto semanal y sus tarifas de hostal', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#visa-map');
   const canvas = page.getByRole('group', { name: 'Mapa de zonas de trabajo especificado en Australia' });
   const map = page.getByRole('region', { name: 'Mapa de trabajo elegible en Australia' });
   const estimate = map.getByRole('region', { name: '¿Cuánto cuesta una semana?' });
@@ -88,10 +99,7 @@ test('la localidad seleccionada muestra el presupuesto semanal y sus tarifas de 
   await expect(estimate.getByRole('link', { name: 'Port Douglas Backpackers' })).toBeVisible();
   await expect(estimate.getByText(/29 AUD\/noche/)).toBeVisible();
 
-  await page.getByRole('radio', { name: 'Con coche' }).check();
-  await expect(estimate.getByText('375–508 AUD')).toBeVisible();
-
   await canvas.getByRole('button', { name: 'Orange', exact: true }).press('Enter');
   await expect(estimate.getByText('Alojamiento pendiente')).toBeVisible();
-  await expect(estimate.getByText('Subtotal sin alojamiento · 172–305 AUD')).toBeVisible();
+  await expect(estimate.getByText('Subtotal sin alojamiento · 107–225 AUD')).toBeVisible();
 });

@@ -5,7 +5,8 @@ const AUSTRALIA = [-65, -12, 995, 800];
 // Desplazamientos en píxeles para dejar espacio entre localidades vecinas.
 const LABEL_OFFSETS = {
   '4877': [-9, -9], '4870': [8, 8], '4567': [-9, -10],
-  '4000': [-9, 4], '2481': [-9, 17], '2000': [8, 5],
+  '4000': [-9, 4], '4217': [10, -5], '2481': [-9, 17], '2000': [-9, 6], '2026': [10, 15], '2095': [10, -6],
+  '4810': [10, -6], '2450': [9, -5], '2444': [9, 8],
 };
 
 function PlaceLabels({ places, postcodes, view, pixels, onSelect }) {

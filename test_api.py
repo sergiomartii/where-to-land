@@ -37,8 +37,8 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         comparison = await self.client.get("/api/regional/destinations")
         self.assertEqual(set(catalog), {item["name"] for item in comparison.json()})
         self.assertEqual(catalog["Cairns"]["zones"], [{"name": "Cairns", "costs": None}])
-        parramatta = next(zone for zone in catalog["Sídney"]["zones"] if zone["name"] == "Parramatta")
-        self.assertEqual(parramatta["costs"], COSTS)
+        for name, rent in (("Sydney CBD", 330), ("Bondi Beach (Sídney)", 500), ("Manly Beach (Sídney)", 450)):
+            self.assertEqual(catalog[name]["zones"][0]["costs"]["weekly_rent"], rent)
 
     async def test_budget_calculation_and_input_validation(self):
         request = {"budget": 2000, "reserve": 200, "zones": {"Parramatta": COSTS}}

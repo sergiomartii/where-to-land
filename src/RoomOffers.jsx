@@ -26,7 +26,7 @@ function readInitialState() {
   }
 }
 
-function OfferTable({ offers, showCity }) {
+function OfferTable({ offers, showCity, onUseOffer, validCities }) {
   if (!offers.length) return <p className="muted">Todavía no hay ofertas guardadas para esta selección.</p>;
   return (
     <div className="table-scroll">
@@ -40,6 +40,7 @@ function OfferTable({ offers, showCity }) {
             <th scope="col">Precio semanal</th>
             <th scope="col">Gastos</th>
             <th scope="col">Fecha</th>
+            <th scope="col">Presupuesto</th>
           </tr>
         </thead>
         <tbody>
@@ -51,6 +52,7 @@ function OfferTable({ offers, showCity }) {
               <td className="offer-price">{PRICE.format(offer.price)}</td>
               <td>{BILLS[offer.bills]}</td>
               <td><time dateTime={offer.date}>{offer.date.split('-').reverse().join('/')}</time></td>
+              <td>{validCities.some(item => item.city === offer.city) && <button type="button" onClick={() => onUseOffer(offer)}>Usar precio</button>}</td>
             </tr>
           ))}
         </tbody>
@@ -59,7 +61,7 @@ function OfferTable({ offers, showCity }) {
   );
 }
 
-export function RoomOffers({ cities, selectedCity }) {
+export function RoomOffers({ cities, selectedCity, onUseOffer }) {
   const [stored, setStored] = useState(readInitialState);
   const [notification, setNotification] = useState('');
   const showCity = selectedCity === 'all';
@@ -147,7 +149,9 @@ export function RoomOffers({ cities, selectedCity }) {
         {notification && <p role="status">{notification}</p>}
         {stored.error && <p className="notice" role="alert">{stored.error}</p>}
       </form>
-      <OfferTable offers={visibleOffers} showCity={showCity} />
+      <OfferTable offers={visibleOffers} showCity={showCity}
+        onUseOffer={onUseOffer}
+        validCities={cities} />
     </section>
   );
 }
